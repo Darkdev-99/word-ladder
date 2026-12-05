@@ -48,6 +48,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
   background:linear-gradient(var(--flap-hi) 0 50%,var(--flap-lo) 50% 100%);color:var(--flap-ink);
   font:700 calc(var(--w)*.86)/1 var(--cond);text-transform:uppercase;box-shadow:0 1px 0 rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.06)}
 .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgb(0 0 0/.55)}
+.flap.own{background:linear-gradient(color-mix(in srgb,var(--own) 82%,#fff) 0 50%,var(--own) 50% 100%);color:#fff}
 .flap.hot{background:linear-gradient(#FFD23F 0 50%,var(--signal) 50% 100%);color:#15171A}
 .flap.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--muted)}
 .flap.ghost::after{background:var(--rule)}
@@ -94,10 +95,15 @@ h2{font:700 22px/1.1 var(--cond);margin:0 0 8px}
 
 /* players (metro lines) */
 .line{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 14px/1 var(--cond);box-shadow:inset 0 0 0 2px rgb(255 255 255/.25)}
-.players{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 20px;padding:2px 16px}
+.players{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:6px;margin:0 0 6px}
 .players::-webkit-scrollbar{display:none}
-.pl{display:flex;align-items:center;gap:8px;flex:none;padding:6px 14px 6px 6px;border-radius:999px;background:var(--panel);font-weight:600;font-size:15px}
-.pl b{font:700 18px/1 var(--cond);margin-left:2px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;row-gap:3px;align-items:center;padding:7px 9px 7px 7px;border-radius:14px;background:var(--panel);min-width:0}
+.pl .line{grid-row:span 2;width:26px;height:26px}
+.pl .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.pl .sc{display:flex;align-items:baseline;gap:5px;line-height:1;white-space:nowrap}
+.pl .sc b{font:700 21px/1 var(--cond)}
+.pl .sc i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.pl.now .sc i{color:var(--signal)}
 .pl.now{background:var(--ink);color:var(--ground)}
 
 /* one-screen game: route scrolls inside, controls docked at the bottom */
@@ -162,6 +168,14 @@ body.playing .top{margin-bottom:10px}
 .stop .who{font-size:13px;color:var(--muted);margin-top:4px}
 .stop .flap{--w:min(28px,calc((100vw - 100px)/var(--n)))}
 .stop .flaps{--gap:3px}
+.wordbtn{border:0;background:none;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;display:flex}
+.stop.last .wordbtn{padding:4px;margin:-4px 0 0 -4px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 0 2px var(--c)}
+.stop.last .who{color:var(--ink);font-weight:600}
+.defs{max-height:38dvh;overflow-y:auto;margin:4px 0 14px}
+.defs p{margin:0 0 10px;color:var(--ink)!important}
+.defs em{font-style:normal;color:var(--muted);font-size:14px;margin-right:6px}
+.ok{display:flex;align-items:center;gap:8px;font-weight:600;margin:12px 0 10px}
+.ok i{width:22px;height:22px;border-radius:50%;background:#00975F;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
 .stop.next .rail i{background:var(--c);border-color:var(--c);animation:pulse 1.6s ease-in-out infinite}
 .stop.next .who{color:var(--ink);font-weight:600;font-size:15px;margin-top:7px}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 25%,transparent)}}
@@ -273,7 +287,7 @@ body.playing .top{margin-bottom:10px}
     </div>
     <div class="dock">
       <div id="editDock">
-        <div class="turn"><strong id="turnName"></strong><div class="tools"><button id="hint">Hint</button><button id="pass">Pass</button></div></div>
+        <div class="turn"><strong id="turnName"></strong><div class="tools"><button id="check">Check</button><button id="hint">Hint</button><button id="pass">Pass</button></div></div>
         <div class="flaps tiles" id="tiles"></div>
         <div class="msg"><span id="tapHint">Tap a letter to change it</span><p class="err" id="moveErr" role="alert"></p><p class="hint" id="hintOut"></p></div>
         <div class="drum" id="drum" hidden><div class="band"></div><ul class="wheel" id="wheel" role="listbox" aria-label="Pick a letter" tabindex="0"></ul></div>
@@ -341,6 +355,16 @@ body.playing .top{margin-bottom:10px}
       <div class="qr" id="qrBig"></div>
       <div class="flaps codeflaps" id="invFlaps"></div>
       <button class="go" id="sendLink">Send the link</button>
+      <button class="ghostbtn" data-close>Done</button>
+    </div>
+  </div>
+
+  <div class="sheet light" id="defSheet" hidden>
+    <div class="in" role="dialog" aria-labelledby="defTitle">
+      <h3 id="defTitle">Check a word</h3>
+      <div class="flaps" id="defFlaps" style="margin-top:14px"></div>
+      <div class="ok"><i>✓</i><span id="defOk"></span></div>
+      <div class="defs" id="defs"></div>
       <button class="ghostbtn" data-close>Done</button>
     </div>
   </div>
@@ -413,9 +437,24 @@ function randomPair(n) {
 }
 
 // Split-flap markup. `hot` = index of a letter to highlight, `flipAt` = index to animate.
-function flaps(word, {hot = -1, flipAt = -1, ghost = false, tag = 'span', attrs = () => ''} = {}) {
-  return [...word].map((c, i) => `<${tag} class="flap${i === hot ? ' hot' : ''}${i === flipAt ? ' flip' : ''}${ghost ? ' ghost' : ''}" ${attrs(i, c)}>${esc(c)}</${tag}>`).join('');
+// `own[i]` = colour of the player holding letter i; `ghost` = true or a per-letter array.
+function flaps(word, {hot = -1, flipAt = -1, ghost = false, own = [], tag = 'span', attrs = () => ''} = {}) {
+  return [...word].map((c, i) => {
+    const o = own[i], gh = Array.isArray(ghost) ? ghost[i] : ghost;
+    return `<${tag} class="flap${o ? ' own' : i === hot ? ' hot' : ''}${i === flipAt ? ' flip' : ''}${gh ? ' ghost' : ''}"${o ? ` style="--own:${o}"` : ''} ${attrs(i, c)}>${esc(c)}</${tag}>`;
+  }).join('');
 }
+// Who holds each letter after step k: the last player to set a position, if it now matches the destination.
+function holdersAt(chain, target, k = chain.length - 1) {
+  const own = Array(target.length).fill(-1);
+  for (let j = 1; j <= k; j++) { const a = chain[j - 1].w, b = chain[j].w; for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) own[i] = chain[j].p; }
+  const w = chain[k].w;
+  return own.map((p, i) => w[i] === target[i] ? p : -1);
+}
+function letterPoints(st) { const pts = st.players.map(() => 0); for (const p of holdersAt(st.chain, st.target)) if (p >= 0 && p < pts.length) pts[p]++; return pts; }
+{ const C = ws => ws.map((w, i) => ({w, p: i ? (i + 1) % 2 : -1}));
+  console.assert(letterPoints({players: [{}, {}], target: 'foot', chain: C(['hand', 'fand', 'fond', 'food', 'foot'])}).join() === '2,2', 'letterPoints split');
+  console.assert(letterPoints({players: [{}, {}], target: 'warm', chain: C(['cold', 'wold', 'bold'])}).join() === '0,0', 'letterPoints lost when changed'); }
 const diffAt = (a, b) => a ? [...b].findIndex((c, i) => c !== a[i]) : -1;
 
 // Picks the round's words from the setup form; returns null (and shows why) when they don't work.
@@ -676,13 +715,21 @@ function render() {
   const P = g.players, cur = P[g.turn], lw = last(), n = lw.length;
   $('game').style.setProperty('--n', n);
 
-  $('scores').innerHTML = P.map((p, i) => `<span class="pl ${i === g.turn && g.winner == null ? 'now' : ''}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span>${esc(p.name)}${p.id === myId && gameRef ? ' (you)' : ''}<b>${p.score}</b></span>`).join('');
+  // Scoreboard: total points, plus letters held right now (they still count only if kept to the end).
+  const live = letterPoints(g), doneR = g.winner != null;
+  $('scores').style.setProperty('--cols', Math.min(Math.max(P.length, 2), 4));
+  $('scores').innerHTML = P.map((p, i) => {
+    const nm = p.id === myId && gameRef ? 'You' : p.name;
+    return `<div class="pl ${i === g.turn && !doneR ? 'now' : ''}" aria-label="${esc(nm)}: ${p.score} points${doneR ? '' : `, holding ${live[i]} letters`}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span><span class="nm">${esc(nm)}</span><span class="sc"><b>${p.score}</b>${doneR ? '' : `<i>+${live[i]}</i>`}</span></div>`;
+  }).join('');
 
   // Stops already on the route; animate the newest letter if it just arrived.
+  const lastK = g.chain.length - 1;
   $('played').innerHTML = g.chain.map((s, k) => {
     const prev = k ? g.chain[k - 1].w : null, d = diffAt(prev, s.w);
-    const isNew = k >= shownChain && shownChain > 0;
-    return `<div class="stop" style="--c:${s.p < 0 ? 'var(--ink)' : color(s.p)}"><div class="rail"><i></i></div><div class="body"><div class="flaps">${flaps(s.w, {hot: k === g.chain.length - 1 ? d : -1, flipAt: isNew ? d : -1})}</div><div class="who">${s.p < 0 ? 'Start' : esc(P[s.p]?.name ?? 'Someone')}</div></div></div>`;
+    const isNew = k >= shownChain && shownChain > 0, own = holdersAt(g.chain, g.target, k).map(p => p >= 0 ? color(p) : null);
+    const who = s.p < 0 ? 'Start' : esc(P[s.p]?.name ?? 'Someone') + (k === lastK && k > 0 ? ', last played' : '');
+    return `<div class="stop${k === lastK && k > 0 ? ' last' : ''}" style="--c:${s.p < 0 ? 'var(--ink)' : color(s.p)}"><div class="rail"><i></i></div><div class="body"><button class="flaps wordbtn" data-word="${esc(s.w)}" aria-label="Check ${esc(s.w)}">${flaps(s.w, {own, hot: k === lastK ? d : -1, flipAt: isNew ? d : -1})}</button><div class="who">${who}</div></div></div>`;
   }).join('');
   const moved = shownChain > 0 && g.chain.length !== shownChain, first = shownChain === 0;
   shownChain = g.chain.length;
@@ -692,7 +739,8 @@ function render() {
   $('nextStop').hidden = done || mine; // the dock already says it's your move
   $('nextStop').style.setProperty('--c', color(g.turn));
   $('nextLabel').textContent = lonely ? 'Waiting for a friend to join' : mine && gameRef ? 'Your move' : `${cur.name}'s move`;
-  $('destFlaps').innerHTML = flaps(g.target, {ghost: true});
+  const held = holdersAt(g.chain, g.target);
+  $('destFlaps').innerHTML = flaps(g.target, {ghost: [...g.target].map((c, i) => lw[i] !== c), own: held.map(p => p >= 0 ? color(p) : null)});
   $('destLabel').textContent = g.best ? `Destination. Best route: ${g.best} moves` : 'Destination';
   // The route scrolls inside its own panel; keep the newest stop in view.
   if (moved || first) { const r = $('route'); requestAnimationFrame(() => r.scrollTo({top: r.scrollHeight, behavior: first || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); }
@@ -710,18 +758,22 @@ function render() {
   $('hint').setAttribute('aria-label', `Hint, ${hl} left`);
   const word = pending || lw;
   const flipAt = shownTiles && shownTiles.length === word.length ? diffAt(shownTiles, word) : -1;
-  $('tiles').innerHTML = flaps(word, {tag: 'button', hot: pending ? diffAt(lw, word) : -1, flipAt,
+  const pd = pending ? diffAt(lw, word) : -1;
+  $('tiles').innerHTML = flaps(word, {tag: 'button', hot: pd, flipAt, own: held.map((p, i) => p >= 0 && i !== pd ? color(p) : null),
     attrs: (i, c) => `data-i="${i}" aria-label="Letter ${i + 1}, ${c}${i === sel ? ', selected' : ''}"`});
   if (sel >= 0) $('tiles').children[sel].classList.add('sel');
   shownTiles = word;
   $('drum').hidden = sel < 0;
-  $('tapHint').textContent = sel >= 0 ? '' : 'Tap a letter to change it';
+  const victim = pd >= 0 && held[pd] >= 0 && word[pd] !== g.target[pd] ? held[pd] : -1;
+  $('tapHint').textContent = victim >= 0 ? (victim === g.turn ? 'This gives up one of your letters.' : `This takes a letter from ${P[victim].name}.`)
+    : pd >= 0 && word[pd] === g.target[pd] ? 'Nice: this letter is yours if you play it.' : sel >= 0 ? '' : 'Tap a letter to change it';
   $('play').disabled = !pending;
   $('play').textContent = pending ? `Play ${pending.toUpperCase()}` : 'Play';
 
   if (done) {
-    const w = P[g.winner];
-    $('winTitle').innerHTML = `<span class="line" style="background:${color(g.winner)}">${esc((w.name[0] || '?').toUpperCase())}</span>${esc(w.id === myId && gameRef ? 'You win' : w.name + ' wins')}`;
+    const pts = g.lastPts || letterPoints(g), top = Math.max(...pts), leaders = pts.map((v, i) => v === top ? i : -1).filter(i => i >= 0);
+    const w = P[leaders[0]], tie = leaders.length > 1;
+    $('winTitle').innerHTML = tie ? 'A tie this round' : `<span class="line" style="background:${color(leaders[0])}">${esc((w.name[0] || '?').toUpperCase())}</span>${esc(w.id === myId && gameRef ? 'You win the round' : w.name + ' wins the round')}`;
     $('game').style.setProperty('--n', n);
     $('win').style.setProperty('--n', n);
     const moves = g.chain.length - 1, wasHidden = $('win').hidden;
@@ -729,7 +781,9 @@ function render() {
     // Arrival moment: the destination flips to signal yellow, letter by letter.
     [...$('winFlaps').children].forEach((f, i) => { f.classList.add('hot'); if (wasHidden) { f.classList.add('flip'); f.style.animationDelay = `${200 + i * 90}ms`; } });
     if (wasHidden) { setTimeout(() => sfx.flutter(n), 200); setTimeout(sfx.chime, 250 + n * 90); }
-    $('winText').textContent = `Reached ${g.target.toUpperCase()} in ${moves} moves. ${!g.best ? '' : moves === g.best ? 'That was the shortest route possible.' : `The shortest route was ${g.best}.`}`;
+    $('winFlaps').innerHTML = flaps(g.target, {own: holdersAt(g.chain, g.target).map(p => p >= 0 ? color(p) : null)});
+    [...$('winFlaps').children].forEach((f, i) => { if (!f.classList.contains('own')) f.classList.add('hot'); if (wasHidden) { f.classList.add('flip'); f.style.animationDelay = `${200 + i * 90}ms`; } });
+    $('winText').textContent = `${P[g.winner].name} reached ${g.target.toUpperCase()} in ${moves} moves. Letters held: ${P.map((p, i) => `${p.name} ${pts[i]}`).join(', ')}.`;
   }
   $('win').hidden = !done;
 }
@@ -748,7 +802,7 @@ function play() {
   if (g.chain.some(s => s.w === w)) return err.textContent = `${w.toUpperCase()} was already played this round.`;
   const next = structuredClone(g);
   next.chain.push({w, p: g.turn});
-  if (w === next.target) { next.winner = g.turn; next.players[g.turn].score++; }
+  if (w === next.target) { next.winner = g.turn; next.lastPts = letterPoints(next); next.players.forEach((p, i) => p.score += next.lastPts[i]); }
   else next.turn = (g.turn + 1) % g.players.length;
   resetPick(); shownTiles = ''; save(next);
 }
@@ -758,6 +812,31 @@ function nextRound() {
   const first = (g.round || 1) % g.players.length;
   shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2], public: !!g.public, ...(g.loc ? {loc: g.loc} : {})}, g.players, first, (g.round || 1) + 1));
 }
+
+// ---------- check a word: it's in the game dictionary; fetch a meaning so people can see it's real ----------
+const defCache = {};
+let defWord = '';
+async function checkWord(w) {
+  if (!w) return;
+  defWord = w;
+  $('defFlaps').style.setProperty('--n', w.length);
+  $('defFlaps').innerHTML = flaps(w); $('defFlaps').querySelectorAll('.flap').forEach(f => f.style.setProperty('--w', `min(40px,calc((100vw - 80px)/${w.length}))`));
+  $('defOk').textContent = DICT.has(w) ? `${w.toUpperCase()} is in the game dictionary.` : `${w.toUpperCase()} is not in the game dictionary.`;
+  $('defs').innerHTML = '<p class="note2">Looking up the meaning…</p>';
+  openSheet('defSheet');
+  try {
+    if (!defCache[w]) {
+      const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
+      defCache[w] = r.ok ? await r.json() : [];
+    }
+    if (defWord !== w) return; // a newer word was opened while this one loaded
+    const means = defCache[w].flatMap(e => e.meanings || []).slice(0, 3);
+    $('defs').innerHTML = means.length ? means.map(m => `<p><em>${esc(m.partOfSpeech || '')}</em>${esc(m.definitions?.[0]?.definition || '')}</p>`).join('')
+      : '<p class="note2">No everyday definition found. It is a valid word-game word (often a plural, old or technical word).</p>';
+  } catch { if (defWord === w) $('defs').innerHTML = "<p class=\"note2\">Couldn't load a definition right now. The word is still checked against the game dictionary.</p>"; }
+}
+$('check').onclick = () => checkWord(last());
+$('played').onclick = e => { const b = e.target.closest('[data-word]'); if (b) checkWord(b.dataset.word); };
 
 // ---------- sound: synthesized split-flap clicks, no audio files ----------
 const sfx = (() => {
@@ -877,7 +956,7 @@ $('installOk').onclick = () => { $('installTip').hidden = true; localStorage.set
     const t = await (await fetch('words.txt')).text();
     for (const w of t.split(/\s+/)) if (w) { DICT.add(w); (BY_LEN[w.length] ||= []).push(w); }
   } catch (e) { return $('status').textContent = `The dictionary didn't load (${e.message}). Reload to try again.`; }
-  $('status').textContent = 'Change one letter per turn. Every step must be a real word. First to reach the destination wins.';
+  $('status').textContent = 'Change one letter per turn. Put a destination letter in place to hold it; if someone changes it, you lose it.';
   $('start').disabled = false;
   myId = localStorage.getItem('wl-id') || crypto.randomUUID(); localStorage.setItem('wl-id', myId);
   if (!window.supabase) { $('onlineErr').textContent = "Online play didn't load. Check your internet and reload, or play on one phone."; return; }
