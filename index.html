@@ -227,6 +227,29 @@ body.playing .top{margin-bottom:10px}
 .sheet p{color:#B9BDB4;margin:0 0 20px}
 .sheet .ghostbtn{width:100%;color:var(--flap-ink);text-decoration-color:#555;margin-top:8px}
 
+/* accounts, invites, timer */
+.wide{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+.authf{display:grid;gap:8px;margin-top:8px}
+.gbtn{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--rule)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair button{padding:14px 10px}
+.at{position:relative;display:block}
+.at span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+.at .field{padding-left:32px;text-transform:lowercase}
+#inviteSheet .at .field{background:#2A2E32;color:var(--flap-ink)}
+#inviteSheet .at .field:focus{box-shadow:inset 0 0 0 2px var(--signal)}
+.invOut{min-height:1.4em;font-size:14px;margin:0!important;font-weight:600}
+.invOut.bad{color:#FF8A80!important}
+.code.me,#inviteBtn{font:600 15px/1 var(--sans);letter-spacing:0;padding:9px 14px}
+.code svg{flex:none}
+.sheet.light p{color:var(--muted)}
+.sheet.light .soft{margin-top:4px}
+.clock{font:700 17px/1 var(--cond);letter-spacing:.04em;color:var(--muted);margin-left:8px;margin-right:auto;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad)}
+.waiting .clock{margin:0;display:inline}
+.pl.out{opacity:.45}.pl.out .sc i{color:var(--muted)}
+.linkbtn{border:0;background:none;padding:6px 0 0;font-weight:600;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+
 @media (max-height:700px){.hero p{display:none}.hero{padding:14px 16px}}
 @media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after,.stop.next .rail i,.toast,.live i{animation:none}.tiles .flap{transition:none}}
 </style>
@@ -237,7 +260,8 @@ body.playing .top{margin-bottom:10px}
     <div class="mark" id="mark"><i></i>Word Ladder</div>
     <button class="back" id="quit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Leave</button>
     <div class="tr">
-      <button class="code" id="codeChip" hidden aria-label="Invite friends"></button>
+      <button class="code" id="inviteBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>Invite</button>
+      <button class="code me" id="meChip" hidden aria-label="Your account"></button>
       <button class="icon" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="soundWaves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     </div>
   </header>
@@ -254,13 +278,34 @@ body.playing .top{margin-bottom:10px}
     </div>
 
     <div class="pane" id="onlineBox">
-      <input class="field" type="text" id="nick" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
       <p class="err" id="onlineErr" role="alert"></p>
+      <div class="feed" id="authBox" hidden>
+        <p class="note2" id="authNote" style="margin:0 0 10px">Sign in to play online. One phone works without an account.</p>
+        <button class="soft wide gbtn" id="gSign" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>Continue with Google</button>
+        <form id="emailForm" class="authf">
+          <input class="field" type="email" id="email" placeholder="Email" autocomplete="email" autocapitalize="off" aria-label="Email">
+          <input class="field" type="password" id="pw" placeholder="Password, 6 or more characters" autocomplete="current-password" aria-label="Password">
+          <div class="pair"><button class="dark" type="submit" id="signIn">Sign in</button><button class="soft" type="button" id="signUp">Create account</button></div>
+        </form>
+        <p class="err" id="authErr" role="alert"></p>
+        <div class="or">or</div>
+        <button class="soft wide" id="guestBtn" style="margin-top:12px">Play as a guest</button>
+        <p class="note2">Guests get a username for 24 hours. Nothing is saved on this phone.</p>
+      </div>
+      <div class="feed" id="nameBox" hidden>
+        <h2 id="nameTitle">Pick a username</h2>
+        <p class="note2" id="nameNote" style="margin:0 0 10px"></p>
+        <div class="join"><label class="at"><span>@</span><input class="field" type="text" id="uname" maxlength="15" autocapitalize="off" autocomplete="username" spellcheck="false" aria-label="Username"></label><button class="dark" id="saveName">Save</button></div>
+        <p class="err" id="nameErr" role="alert"></p>
+        <button class="ghostbtn" id="nameBack">Back</button>
+      </div>
+      <div class="pane" id="roomsBox" hidden>
       <div class="feedhead"><h2>Open rooms</h2><div class="tr">
         <button class="near" id="nearBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Near me</button>
         <span class="live"><i></i>Live</span></div></div>
       <p class="note2" id="nearNote" hidden></p>
       <div class="feed" id="feed" aria-live="polite"></div>
+      </div>
     </div>
 
     <div class="pane" id="localBox" hidden>
@@ -271,7 +316,6 @@ body.playing .top{margin-bottom:10px}
 
     <div class="cta">
       <button class="go" id="start" disabled>Create a room</button>
-      <button class="soft" id="haveCode">Join with a code</button>
     </div>
   </section>
 
@@ -287,7 +331,7 @@ body.playing .top{margin-bottom:10px}
     </div>
     <div class="dock">
       <div id="editDock">
-        <div class="turn"><strong id="turnName"></strong><div class="tools"><button id="check">Check</button><button id="hint">Hint</button><button id="pass">Pass</button></div></div>
+        <div class="turn"><strong id="turnName"></strong><span class="clock" hidden></span><div class="tools"><button id="check">Check</button><button id="hint">Hint</button><button id="pass">Pass</button></div></div>
         <div class="flaps tiles" id="tiles"></div>
         <div class="msg"><span id="tapHint">Tap a letter to change it</span><p class="err" id="moveErr" role="alert"></p><p class="hint" id="hintOut"></p></div>
         <div class="drum" id="drum" hidden><div class="band"></div><ul class="wheel" id="wheel" role="listbox" aria-label="Pick a letter" tabindex="0"></ul></div>
@@ -336,26 +380,35 @@ body.playing .top{margin-bottom:10px}
     </div>
   </div>
 
-  <div class="sheet light" id="codeSheet" hidden>
-    <div class="in" role="dialog" aria-labelledby="codeTitle">
-      <h3 id="codeTitle">Join with a code</h3>
-      <p class="note2">Or point your camera at a friend's QR code.</p>
-      <input class="field" type="text" id="nick2" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name" style="margin-bottom:8px">
-      <input class="field codein" type="text" id="joinCode" maxlength="8" placeholder="Game code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Game code">
-      <p class="err" id="codeErr" role="alert"></p>
-      <button class="go" id="join" style="margin-top:14px">Join</button>
-      <button class="ghostbtn" data-close>Cancel</button>
-    </div>
-  </div>
-
   <div class="sheet" id="inviteSheet" hidden>
     <div class="in" role="dialog" aria-labelledby="invTitle">
       <h3 id="invTitle">Invite friends</h3>
-      <p>Friends nearby can scan this with their phone camera.</p>
+      <form class="join" id="invForm" style="margin:14px 0 4px"><label class="at"><span>@</span><input class="field" type="text" id="invName" maxlength="16" placeholder="username" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Friend's username"></label><button class="go" type="submit" style="width:auto;padding:0 20px">Invite</button></form>
+      <p class="invOut" id="invOut" role="status"></p>
+      <p style="margin:12px 0 10px">Friends nearby can scan this with their phone camera.</p>
       <div class="qr" id="qrBig"></div>
-      <div class="flaps codeflaps" id="invFlaps"></div>
-      <button class="go" id="sendLink">Send the link</button>
+      <button class="soft wide" id="sendLink" style="margin-top:16px;background:#2A2E32;color:var(--flap-ink)">Send the link</button>
       <button class="ghostbtn" data-close>Done</button>
+    </div>
+  </div>
+
+  <div class="sheet light" id="acctSheet" hidden>
+    <div class="in" role="dialog" aria-labelledby="acctTitle">
+      <h3 id="acctTitle"></h3>
+      <p class="note2" id="acctNote"></p>
+      <button class="go" id="alertBtn">Turn on turn alerts</button>
+      <p class="note2" id="alertNote">Get a notification when it's your move or a friend invites you, even with the app closed.</p>
+      <button class="soft wide" id="signOut">Sign out</button>
+      <button class="ghostbtn" data-close>Done</button>
+    </div>
+  </div>
+
+  <div class="sheet light" id="leaveSheet" hidden>
+    <div class="in" role="dialog" aria-labelledby="leaveTitle">
+      <h3 id="leaveTitle">Leave this game?</h3>
+      <p class="note2">You forfeit and can't come back to this game. Everyone else keeps playing, and the last player left wins the round.</p>
+      <button class="go" id="leaveYes">Leave and forfeit</button>
+      <button class="ghostbtn" data-close>Keep playing</button>
     </div>
   </div>
 
@@ -397,6 +450,9 @@ let where = 'online', mode = 'random', wordLen = 4;
 let localPlayers = [{name:'Player 1'},{name:'Player 2'}];
 let g = null;            // game state: {start,target,best,chain:[{w,p}],turn,players:[{id,name,score}],winner,round}
 let gameRef = null, unsub = null, db = null, myId = 'local';
+let me = null;           // {id, name, guest}: who is signed in. Guests live only in memory.
+let naming = null;       // 'account' | 'guest' while picking a username
+let pendingJoin = '';    // game to join once signed in
 let sel = -1, pending = null; // tapped tile index, and the word being built
 let shownChain = 0, shownTiles = '';
 
@@ -451,7 +507,24 @@ function holdersAt(chain, target, k = chain.length - 1) {
   const w = chain[k].w;
   return own.map((p, i) => w[i] === target[i] ? p : -1);
 }
-function letterPoints(st) { const pts = st.players.map(() => 0); for (const p of holdersAt(st.chain, st.target)) if (p >= 0 && p < pts.length) pts[p]++; return pts; }
+// Players who left keep their slot (so chain[].p stays valid) but score nothing.
+function letterPoints(st) { const pts = st.players.map(() => 0); for (const p of holdersAt(st.chain, st.target)) if (p >= 0 && p < pts.length && !st.players[p].out) pts[p]++; return pts; }
+const alive = st => st.players.filter(p => !p.out);
+function nextTurn(st, from) { const n = st.players.length; for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (!st.players[i].out) return i; } return from; }
+// Player i leaves or times out. With moves on the board and one player left, that player wins the round.
+function forfeit(st, i) {
+  const next = structuredClone(st); next.players[i].out = true;
+  const left = next.players.map((p, j) => p.out ? -1 : j).filter(j => j >= 0);
+  if (next.winner != null || !left.length) return next;
+  if (left.length === 1 && next.chain.length > 1) {
+    next.winner = left[0]; next.how = 'last'; next.lastPts = letterPoints(next); next.players.forEach((p, j) => p.score += next.lastPts[j]);
+  } else if (next.turn === i) { next.turn = nextTurn(next, i); next.turnAt = Date.now(); }
+  return next;
+}
+{ const S = () => ({players: [{id: 'a'}, {id: 'b'}, {id: 'c'}], turn: 1, chain: [{w: 'cat', p: -1}, {w: 'cot', p: 0}], target: 'dog', winner: null});
+  const a = forfeit(S(), 1); console.assert(a.turn === 2 && a.players[1].out && a.winner == null, 'forfeit passes the turn');
+  const b = forfeit(a, 2); console.assert(b.winner === 0 && b.how === 'last', 'last player standing wins');
+  console.assert(nextTurn({players: [{}, {out: true}, {}]}, 0) === 2, 'nextTurn skips players who left'); }
 { const C = ws => ws.map((w, i) => ({w, p: i ? (i + 1) % 2 : -1}));
   console.assert(letterPoints({players: [{}, {}], target: 'foot', chain: C(['hand', 'fand', 'fond', 'food', 'foot'])}).join() === '2,2', 'letterPoints split');
   console.assert(letterPoints({players: [{}, {}], target: 'warm', chain: C(['cold', 'wold', 'bold'])}).join() === '0,0', 'letterPoints lost when changed'); }
@@ -474,7 +547,7 @@ function pickWords() {
   return {start: p[0], target: p[1], best: p[2]};
 }
 function newRound(words, players, turn, round) {
-  return {...words, chain: [{w: words.start, p: -1}], turn, players: players.map(p => ({...p, hints: 0})), winner: null, round};
+  return {...words, chain: [{w: words.start, p: -1}], turn, turnAt: Date.now(), players: players.map(p => ({...p, hints: 0})), winner: null, round};
 }
 const MAX_HINTS = 3; // per player, per round
 const hintsLeft = i => MAX_HINTS - (g.players[i].hints || 0);
@@ -482,6 +555,7 @@ const hintsLeft = i => MAX_HINTS - (g.players[i].hints || 0);
 // One game = one row in the `games` table; this gives it the same get/set/update/onSnapshot shape the game uses.
 function gameDoc(code) {
   const doc = {
+    code,
     async get() {
       const {data, error} = await db.from('games').select('state').eq('code', code).maybeSingle();
       if (error) throw error;
@@ -508,8 +582,10 @@ function gameDoc(code) {
 async function save(next) {
   g = next; render();
   if (!gameRef) return;
-  try { await gameRef.set(g); } catch (e) { $('moveErr').textContent = `Your move didn't save (${e.message || e.code}). Check your connection and play it again.`; }
+  try { await gameRef.set(g); pushTurn(); } catch (e) { $('moveErr').textContent = `Your move didn't save (${e.message || e.code}). Check your connection and play it again.`; }
 }
+// Ask the server to alert whoever's move it is now. It sends each alert once, so calling it extra is harmless.
+function pushTurn(code = gameRef && gameRef.code) { if (db && code) db.functions.invoke('notify', {body: {kind: 'turn', code}}).catch(() => {}); }
 
 // ---------- setup ----------
 function renderPlayers() {
@@ -526,7 +602,7 @@ function setWhere(w) {
   where = w; $('wOnline').setAttribute('aria-pressed', w === 'online'); $('wLocal').setAttribute('aria-pressed', w === 'local');
   $('onlineBox').hidden = w !== 'online'; $('localBox').hidden = w !== 'local';
   $('start').textContent = w === 'online' ? 'Create a room' : 'Start a game';
-  $('haveCode').hidden = w !== 'online';
+  showWho();
 }
 let isPublic = true;
 function setVis(v) {
@@ -537,20 +613,13 @@ function setVis(v) {
 function openSheet(id) { document.querySelectorAll('.sheet:not(#win)').forEach(x => x.hidden = x.id !== id); }
 function closeSheets() { document.querySelectorAll('.sheet:not(#win)').forEach(x => x.hidden = true); }
 function openNew() {
-  if (where === 'online' && (!nickOk() || !needDb())) return;
+  if (where === 'online' && !signedIn()) return;
   $('newTitle').textContent = where === 'online' ? 'New room' : 'New game';
   $('create').textContent = where === 'online' ? 'Create room' : 'Start game';
   $('visBox').hidden = where !== 'online'; $('setupErr').textContent = '';
   openSheet('newSheet');
 }
-function openCode(code = '') {
-  $('joinCode').value = code; $('codeErr').textContent = '';
-  $('nick2').value = $('nick').value; $('nick2').hidden = !!$('nick').value.trim();
-  $('codeTitle').textContent = code ? `Join game ${code}` : 'Join with a code';
-  openSheet('codeSheet');
-  ($('nick2').hidden ? $('joinCode') : $('nick2')).focus();
-}
-const joinErr = m => { $('onlineErr').textContent = m; $('codeErr').textContent = m; };
+const joinErr = m => { $('onlineErr').textContent = m; };
 function setMode(m) {
   mode = m; $('mRandom').setAttribute('aria-pressed', m === 'random'); $('mCustom').setAttribute('aria-pressed', m === 'custom');
   $('randomBox').hidden = m !== 'random'; $('customBox').hidden = m !== 'custom'; $('setupErr').textContent = '';
@@ -560,16 +629,124 @@ function setLen(n) {
   $('lenOut').innerHTML = `${wordLen}<small>letters</small>`;
   $('lenDown').disabled = wordLen === 3; $('lenUp').disabled = wordLen === 15;
 }
-function nickOk() {
-  const n = ($('nick').value.trim() || $('nick2').value.trim());
-  if (!n) { joinErr('Type your name first.'); ($('codeSheet').hidden ? $('nick') : $('nick2')).focus(); return null; }
-  $('nick').value = $('nick2').value = n; joinErr('');
-  localStorage.setItem('wl-nick', n); return n;
+function signedIn() {
+  if (!db) { joinErr("Online play couldn't connect. Check your internet and reload, or play on one phone."); return false; }
+  if (!me) { setWhere('online'); $('authErr').textContent = 'Sign in or play as a guest first.'; return false; }
+  return true;
 }
-function needDb() {
-  if (db) return true;
-  joinErr("Online play couldn't connect. Check your internet and reload, or play on one phone.");
-  return false;
+
+// ---------- accounts: email, Google, or a guest name that lasts 24 hours ----------
+const NAME_RE = /^[a-z0-9_]{3,15}$/;
+function setMe(m) { me = m; myId = m ? m.id : 'local'; naming = null; showWho(); }
+function showWho() {
+  const on = where === 'online', inGame = !$('game').hidden;
+  $('authBox').hidden = !on || !db || !!me || !!naming;
+  $('nameBox').hidden = !on || !naming;
+  $('roomsBox').hidden = !on || !me;
+  $('start').hidden = on && !me;
+  $('meChip').hidden = !me || inGame;
+  if (me) $('meChip').textContent = '@' + me.name;
+  $('authNote').textContent = pendingJoin ? 'Sign in or play as a guest to join your friend\'s game.' : 'Sign in to play online. One phone works without an account.';
+}
+function askName(kind, suggest = '') {
+  naming = kind; $('nameErr').textContent = '';
+  $('nameTitle').textContent = kind === 'guest' ? 'Pick a guest name' : 'Pick a username';
+  $('nameNote').textContent = kind === 'guest' ? 'It lasts 24 hours, then anyone can take it.' : 'Friends invite you with it. Letters, numbers and _ only.';
+  $('uname').value = suggest; showWho(); $('uname').focus();
+}
+async function saveName() {
+  const name = $('uname').value.trim().replace(/^@/, '').toLowerCase(), err = $('nameErr');
+  if (!NAME_RE.test(name)) return err.textContent = 'Use 3 to 15 letters, numbers or _.';
+  $('saveName').disabled = true;
+  try {
+    if (naming === 'guest') {
+      const {data, error} = await db.rpc('claim_guest', {name});
+      if (error) throw error;
+      setMe({id: data, name, guest: true});
+    } else {
+      const {data: {user}} = await db.auth.getUser();
+      if (!user) { naming = null; return showWho(); }
+      const {error} = await db.from('profiles').insert({id: user.id, username: name});
+      if (error) throw error;
+      setMe({id: user.id, name, guest: false});
+    }
+    afterSignIn();
+  } catch (e) { err.textContent = e.code === '23505' ? `@${name} is taken. Try another.` : `Couldn't save it (${e.message}).`; }
+  finally { $('saveName').disabled = false; }
+}
+let profFor = '';
+async function loadProfile(user) {
+  if (profFor === user.id) return; profFor = user.id;
+  const {data, error} = await db.from('profiles').select('username').eq('id', user.id).maybeSingle();
+  if (error) { profFor = ''; return $('authErr').textContent = `Couldn't load your account (${error.message}). Reload to try again.`; }
+  if (data) { setMe({id: user.id, name: data.username, guest: false}); afterSignIn(); }
+  else askName('account', (user.email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 15));
+}
+function afterSignIn() {
+  watchInvites(); loadFeed();
+  const code = pendingJoin || sessionStorage.getItem('wl-join'); pendingJoin = ''; sessionStorage.removeItem('wl-join');
+  if (code) joinGame(code); else checkRecentInvite();
+}
+const authErr = m => $('authErr').textContent = m;
+async function emailAuth(up) {
+  const email = $('email').value.trim(), password = $('pw').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) return authErr('Type your email address.');
+  if (password.length < 6) return authErr('Passwords need 6 or more characters.');
+  authErr(''); $('signIn').disabled = $('signUp').disabled = true;
+  const {data, error} = up ? await db.auth.signUp({email, password}) : await db.auth.signInWithPassword({email, password});
+  $('signIn').disabled = $('signUp').disabled = false;
+  if (error) return authErr(/invalid login/i.test(error.message) ? "That email and password don't match. New here? Tap Create account."
+    : /already registered/i.test(error.message) ? 'That email already has an account. Tap Sign in.' : error.message);
+  if (up && !data.session) authErr('Check your email to confirm your account, then sign in.');
+  $('pw').value = '';
+}
+async function googleAuth() {
+  if (pendingJoin) sessionStorage.setItem('wl-join', pendingJoin); // the sign-in page drops the #game link
+  const {error} = await db.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + location.pathname}});
+  if (error) authErr(error.message);
+}
+async function signOut() {
+  closeSheets();
+  if (invCh) { db.removeChannel(invCh); invCh = null; }
+  profFor = '';
+  if (me && !me.guest) await db.auth.signOut();
+  setMe(null); loadFeed();
+}
+function openAcct() {
+  $('acctTitle').textContent = '@' + me.name;
+  $('acctNote').textContent = me.guest ? 'Guest name. It ends when you close the app or after 24 hours.' : 'Signed in. Friends can invite you with your username.';
+  $('signOut').textContent = me.guest ? 'Stop being a guest' : 'Sign out';
+  showAlerts(); openSheet('acctSheet');
+}
+
+// ---------- invites by username ----------
+let invCh = null;
+function watchInvites() {
+  if (invCh) db.removeChannel(invCh);
+  invCh = db.channel('inv-' + me.name).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'invites', filter: 'to_user=eq.' + me.name}, p => gotInvite(p.new)).subscribe();
+}
+function gotInvite(inv) {
+  if (!inv || $('setup').hidden) return; // mid-game: don't pull them out of it
+  showToast(inv.code, inv.from_user, `@${inv.from_user} invited you to play`, 30000); sfx.chime();
+  if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+}
+async function checkRecentInvite() {
+  const since = new Date(Date.now() - 15 * 60e3).toISOString();
+  const {data} = await db.from('invites').select('*').eq('to_user', me.name).gte('created_at', since).order('created_at', {ascending: false}).limit(1);
+  if (data && data[0]) gotInvite(data[0]);
+}
+async function sendInvite(e) {
+  e.preventDefault();
+  const out = (m, ok) => { $('invOut').textContent = m; $('invOut').classList.toggle('bad', !ok); };
+  const to = $('invName').value.trim().replace(/^@/, '').toLowerCase();
+  if (!NAME_RE.test(to)) return out('Type a username, like sam_22.');
+  if (to === me.name) return out("That's you.");
+  const {data: p} = await db.from('profiles').select('username').eq('username', to).maybeSingle();
+  if (!p) return out(`No player called @${to}. Check the spelling.`);
+  const {error} = await db.from('invites').insert({to_user: to, from_user: me.name, code: gameRef.code});
+  if (error) return out(`Couldn't send it (${error.message}).`);
+  db.functions.invoke('notify', {body: {kind: 'invite', code: gameRef.code, to}}).catch(() => {});
+  $('invName').value = ''; out(`Invited @${to}. They get a pop-up to join.`, true);
 }
 
 async function createGame() {
@@ -578,45 +755,100 @@ async function createGame() {
     gameRef = null; showGame();
     return save(newRound(words, localPlayers.map((p, i) => ({id: 'p' + i, name: p.name, score: 0})), 0, 1));
   }
-  const nick = nickOk(); if (!nick || !needDb()) return;
+  if (!signedIn()) return;
   const code = Array.from({length: 5}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random() * 31 | 0]).join('');
   gameRef = gameDoc(code);
-  g = newRound({...words, public: isPublic, ...(isPublic && myLoc ? {loc: myLoc} : {})}, [{id: myId, name: nick, score: 0}], 0, 1);
+  g = newRound({...words, public: isPublic, ...(isPublic && myLoc ? {loc: myLoc} : {})}, [{id: myId, name: me.name, score: 0}], 0, 1);
   try { await gameRef.set(g); } catch (e) { $('setupErr').textContent = `Couldn't create the game (${e.message || e.code}).`; return; }
   listen(code);
 }
 async function joinGame(code) {
   code = code.trim().toUpperCase(); joinErr('');
-  const nick = nickOk(); if (!nick || !needDb()) return;
-  if (!code) return joinErr('Type the game code your friend sent.');
+  if (!db) return signedIn();
+  if (!me) { pendingJoin = code; setWhere('online'); return; }
+  if (gameRef && gameRef.code === code && !$('game').hidden) return;
   gameRef = gameDoc(code);
   try {
     const snap = await gameRef.get();
-    if (!snap.exists) { gameRef = null; return joinErr(`No game with code ${code}. Check it with your friend.`); }
-    const data = snap.data();
-    if (!data.players.some(p => p.id === myId) && data.players.length >= MAX_PLAYERS) { gameRef = null; return joinErr('That room is full. Try another one.'); }
+    if (!snap.exists) { gameRef = null; return joinErr('That game has ended. Its players all left or it sat unused for 2 hours.'); }
+    const data = snap.data(), mine = data.players.find(p => p.id === myId);
+    if (mine && mine.out) { gameRef = null; return joinErr("You left that game, so you can't rejoin it."); }
+    if (!mine && alive(data).length >= MAX_PLAYERS) { gameRef = null; return joinErr('That room is full. Try another one.'); }
     // shortcut: read-then-write, so two people joining in the same second could overwrite each other; rejoin fixes it.
-    if (!data.players.some(p => p.id === myId)) await gameRef.update({players: [...data.players, {id: myId, name: nick, score: 0}]});
+    // Joining restarts the current turn's clock, so a new third player never triggers an instant timeout.
+    if (!mine) await gameRef.update({players: [...data.players, {id: myId, name: me.name, score: 0}], turnAt: Date.now()});
   } catch (e) { gameRef = null; return joinErr(`Couldn't join (${e.message || e.code}).`); }
   listen(code);
 }
 function listen(code) {
   if (unsub) unsub();
-  location.hash = 'g-' + code;
-  $('codeChip').innerHTML = `${esc(code)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>`;
-  $('codeChip').dataset.code = code;
-  showGame();
-  unsub = gameRef.onSnapshot(s => { if (s.exists) { const was = g && g.chain.length; g = s.data(); if (g.chain.length !== was) resetPick(); render(); } },
-    e => { $('moveErr').textContent = `Lost the connection to this game (${e.message || e.code}). Reload to reconnect.`; });
+  history.replaceState(null, '', '#g-' + code);
+  g = null; showGame();
+  unsub = gameRef.onSnapshot(s => {
+    if (!s.exists) return;
+    const was = g && g.chain.length, wasMine = g && myTurn();
+    g = s.data(); if (g.chain.length !== was) resetPick(); render();
+    if (was != null && !wasMine && myTurn() && g.winner == null && alive(g).length >= 2) yourMove();
+  }, e => { $('moveErr').textContent = `Lost the connection to this game (${e.message || e.code}). Reload to reconnect.`; });
 }
-function showGame() { shownChain = 0; closeSheets(); $('toast').hidden = true; document.body.classList.add('playing'); $('setup').hidden = true; $('game').hidden = false; $('codeChip').hidden = !gameRef; $('mark').hidden = true; $('quit').hidden = false; resetPick(); scrollTo(0, 0); }
+function showGame() { shownChain = 0; closeSheets(); $('toast').hidden = true; document.body.classList.add('playing'); $('setup').hidden = true; $('game').hidden = false; $('inviteBtn').hidden = !gameRef; $('meChip').hidden = true; $('mark').hidden = true; $('quit').hidden = false; resetPick(); scrollTo(0, 0); }
 function leave() {
   if (unsub) unsub(); unsub = null; gameRef = null; g = null;
   history.replaceState(null, '', location.pathname + location.search);
-  $('win').hidden = true; $('game').hidden = true; $('setup').hidden = false; $('codeChip').hidden = true;
+  $('win').hidden = true; $('game').hidden = true; $('setup').hidden = false; $('inviteBtn').hidden = true;
   document.body.classList.remove('playing'); $('mark').hidden = false; $('quit').hidden = true;
-  loadFeed();
+  showWho(); loadFeed();
 }
+// Leave button: online, you forfeit (after a confirm if the game is still going); the room closes when nobody's left.
+function askLeave() {
+  if (!gameRef || !g) return leave();
+  const mine = g.players.find(p => p.id === myId);
+  if (mine && !mine.out && g.winner == null && alive(g).length >= 2) return openSheet('leaveSheet');
+  quitOnline();
+}
+async function quitOnline() {
+  closeSheets();
+  const ref = gameRef;
+  try {
+    const s = await ref.get();
+    if (s.exists) {
+      const st = s.data(), i = st.players.findIndex(p => p.id === myId);
+      if (i >= 0 && !st.players[i].out) { await ref.set(forfeit(st, i)); pushTurn(ref.code); }
+      await db.rpc('close_game', {c: ref.code});
+    }
+  } catch {} // shortcut: if this fails offline, the 10-minute timer or 2-hour cleanup removes you instead
+  leave();
+}
+// It just became your move: chime, buzz, and flag the tab title if the app is in the background.
+function yourMove() {
+  sfx.chime(); if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+  if (document.hidden) {
+    document.title = 'Your move! Word Ladder';
+    if (window.Notification && Notification.permission === 'granted' && navigator.serviceWorker)
+      navigator.serviceWorker.ready.then(r => r.showNotification('Your move', {body: `Change one letter toward ${g.target.toUpperCase()}.`, tag: gameRef.code, icon: 'icon-192.png'})).catch(() => {});
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Word Ladder'; });
+
+// ---------- 10-minute turn clock: online games with 3 or more players still in ----------
+const TURN_MS = 10 * 60e3;
+let forfeiting = false;
+const timed = () => gameRef && g && g.winner == null && g.turnAt && alive(g).length >= 3;
+function tickClock() {
+  const on = timed(), left = on ? g.turnAt + TURN_MS - Date.now() : 0;
+  document.querySelectorAll('.clock').forEach(c => {
+    c.hidden = !on; if (!on) return;
+    const s = Math.max(0, Math.ceil(left / 1000));
+    c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; c.classList.toggle('low', s <= 60);
+  });
+  // Any player's phone can enforce the timeout, so it doesn't depend on the absent player. A short grace covers clock drift.
+  if (on && left < -3000 && !forfeiting) {
+    forfeiting = true; const ref = gameRef, i = g.turn, at = g.turnAt;
+    ref.get().then(s => { const st = s.exists && s.data(); if (st && st.turn === i && st.turnAt === at && st.winner == null) return ref.set(forfeit(st, i)).then(() => pushTurn(ref.code)); })
+      .catch(() => {}).finally(() => forfeiting = false);
+  }
+}
+setInterval(tickClock, 1000);
 const joinUrl = code => `${location.origin}${location.pathname}#g-${code}`;
 // QR code as inline SVG; returns '' if the QR library didn't load.
 function qrSvg(text) {
@@ -625,14 +857,13 @@ function qrSvg(text) {
   return q.createSvgTag({cellSize: 4, margin: 0, scalable: true});
 }
 function openInvite() {
-  const code = $('codeChip').dataset.code;
-  $('qrBig').innerHTML = qrSvg(joinUrl(code)); $('qrBig').hidden = !$('qrBig').innerHTML;
-  $('invFlaps').innerHTML = flaps(code.toLowerCase());
+  $('qrBig').innerHTML = qrSvg(joinUrl(gameRef.code)); $('qrBig').hidden = !$('qrBig').innerHTML;
+  $('invOut').textContent = ''; $('invName').value = '';
   openSheet('inviteSheet');
 }
 async function sendLink() {
-  const code = $('codeChip').dataset.code, url = joinUrl(code);
-  const text = `Play Word Ladder with me. Game code ${code}`;
+  const url = joinUrl(gameRef.code);
+  const text = `Play Word Ladder with me (I'm @${me ? me.name : 'a friend'})`;
   if (navigator.share) { try { return await navigator.share({title: 'Word Ladder', text, url}); } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(`${text}: ${url}`); $('sendLink').textContent = 'Link copied'; setTimeout(() => $('sendLink').textContent = 'Send the link', 1800); }
   catch { $('sendLink').textContent = url; }
@@ -681,11 +912,12 @@ async function loadFeed() {
     return an !== bn ? (an ? -1 : 1) : an ? a.km - b.km : 0;
   });
   $('feed').innerHTML = lastRooms.length ? lastRooms.map(r => {
-    const st = r.state, P = st.players || [], host = P[0] || {name: '?'}, mine = P.some(p => p.id === myId), full = !mine && P.length >= MAX_PLAYERS;
-    const playing = (r.km != null && r.km <= NEAR_KM ? `<b>${kmLabel(r.km)[0].toUpperCase() + kmLabel(r.km).slice(1)}</b>, ` : '') + (P.length >= 2 ? `${P.length} playing` : (r.km != null && r.km <= NEAR_KM ? 'waiting' : 'Waiting for players'));
+    const st = r.state, P = st.players || [], host = P[0] || {name: '?'}, A = P.filter(p => !p.out);
+    const meP = P.find(p => p.id === myId), mine = meP && !meP.out, gone = meP && meP.out, full = gone || (!mine && A.length >= MAX_PLAYERS);
+    const playing = (r.km != null && r.km <= NEAR_KM ? `<b>${kmLabel(r.km)[0].toUpperCase() + kmLabel(r.km).slice(1)}</b>, ` : '') + (A.length >= 2 ? `${A.length} playing` : (r.km != null && r.km <= NEAR_KM ? 'waiting' : 'Waiting for players'));
     return `<button class="room" data-code="${esc(r.code)}" ${full ? 'disabled' : ''}><span class="line" style="background:${color(0)}">${esc((host.name[0] || '?').toUpperCase())}</span>
       <span><strong>${esc(host.name)}'s room</strong><small>${(st.target || '').length} letters, ${playing}${st.round > 1 ? `, round ${st.round}` : ''}</small></span>
-      <em>${full ? 'Full' : mine ? 'Rejoin' : 'Join'}</em></button>`;
+      <em>${gone ? 'Left' : full ? 'Full' : mine ? 'Rejoin' : 'Join'}</em></button>`;
   }).join('') : '<p class="empty">No open rooms right now. Create one and it shows up here for everyone.</p>';
 }
 function watchLobby() {
@@ -693,21 +925,24 @@ function watchLobby() {
     clearTimeout(feedTimer); feedTimer = setTimeout(loadFeed, 400);
     const st = p.new && p.new.state;
     // Someone just opened a public room: pop it up, wherever you are on the home screen.
-    if (p.eventType === 'INSERT' && st && st.public && st.players?.[0]?.id !== myId && !$('setup').hidden) showToast(p.new.code, st.players[0].name, roomKm(st));
+    if (p.eventType === 'INSERT' && st && st.public && st.players?.[0]?.id !== myId && !$('setup').hidden) {
+      const d = roomKm(st), name = st.players[0].name;
+      showToast(p.new.code, name, d != null && d <= NEAR_KM ? `${name} opened a room near you` : `${name} just opened a room`);
+    }
   }).subscribe();
   setInterval(loadFeed, 60e3); // drop rooms that went quiet
 }
 let toastTimer = 0;
-function showToast(code, name, d) {
+function showToast(code, name, text, ms = 9000) {
   $('toastBadge').textContent = (name[0] || '?').toUpperCase(); $('toastBadge').style.background = color(0);
-  $('toastText').textContent = d != null && d <= NEAR_KM ? `${name} opened a room near you` : `${name} just opened a room`;
+  $('toastText').textContent = text;
   $('toastJoin').dataset.code = code; $('toast').hidden = false; sfx.flutter(4);
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 9000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, ms);
 }
 
 // ---------- game ----------
 const last = () => g.chain.at(-1).w;
-const myTurn = () => !gameRef || (g.players[g.turn] && g.players[g.turn].id === myId);
+const myTurn = () => !gameRef || (g.players[g.turn] && g.players[g.turn].id === myId && !g.players[g.turn].out);
 function resetPick() { sel = -1; pending = null; $('moveErr').textContent = ''; $('hintOut').textContent = ''; }
 
 function render() {
@@ -720,7 +955,8 @@ function render() {
   $('scores').style.setProperty('--cols', Math.min(Math.max(P.length, 2), 4));
   $('scores').innerHTML = P.map((p, i) => {
     const nm = p.id === myId && gameRef ? 'You' : p.name;
-    return `<div class="pl ${i === g.turn && !doneR ? 'now' : ''}" aria-label="${esc(nm)}: ${p.score} points${doneR ? '' : `, holding ${live[i]} letters`}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span><span class="nm">${esc(nm)}</span><span class="sc"><b>${p.score}</b>${doneR ? '' : `<i>+${live[i]}</i>`}</span></div>`;
+    const tag = p.out ? '<i>Left</i>' : doneR ? '' : `<i>+${live[i]}</i>`;
+    return `<div class="pl ${i === g.turn && !doneR && !p.out ? 'now' : ''}${p.out ? ' out' : ''}" aria-label="${esc(nm)}: ${p.score} points${p.out ? ', left the game' : doneR ? '' : `, holding ${live[i]} letters`}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span><span class="nm">${esc(nm)}</span><span class="sc"><b>${p.score}</b>${tag}</span></div>`;
   }).join('');
 
   // Stops already on the route; animate the newest letter if it just arrived.
@@ -734,8 +970,9 @@ function render() {
   const moved = shownChain > 0 && g.chain.length !== shownChain, first = shownChain === 0;
   shownChain = g.chain.length;
 
-  const done = g.winner != null, lonely = gameRef && P.length < 2, mine = myTurn() && !lonely && !done;
-  $('editDock').hidden = !mine; $('waitMsg').hidden = mine || done;
+  const meP = gameRef && P.find(p => p.id === myId), meOut = meP && meP.out;
+  const done = g.winner != null, lonely = gameRef && alive(g).length < 2 && !done, mine = myTurn() && !lonely && !done;
+  $('editDock').hidden = !mine; $('waitMsg').hidden = mine || (done && !meOut);
   $('nextStop').hidden = done || mine; // the dock already says it's your move
   $('nextStop').style.setProperty('--c', color(g.turn));
   $('nextLabel').textContent = lonely ? 'Waiting for a friend to join' : mine && gameRef ? 'Your move' : `${cur.name}'s move`;
@@ -746,13 +983,16 @@ function render() {
   if (moved || first) { const r = $('route'); requestAnimationFrame(() => r.scrollTo({top: r.scrollHeight, behavior: first || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); }
   if (moved) sfx.flutter(3);
 
-  if (lonely) {
-    const code = $('codeChip').dataset.code, qr = qrSvg(joinUrl(code));
-    $('waitMsg').innerHTML = `<div class="${qr ? 'waitqr' : ''}">${qr ? `<div class="qr">${qr}</div>` : ''}<div><strong>Invite a friend</strong>Scan to join, or share code<div class="code2">${esc(code)}</div></div></div><button class="go" style="margin-top:12px" onclick="sendLink()">Send the link</button>`;
+  if (meOut) $('waitMsg').innerHTML = `<strong>You're out of this game</strong>You left or ran out of time. Tap Leave to find another room.`;
+  else if (lonely) {
+    const qr = qrSvg(joinUrl(gameRef.code));
+    $('waitMsg').innerHTML = `<div class="${qr ? 'waitqr' : ''}">${qr ? `<div class="qr">${qr}</div>` : ''}<div><strong>Invite a friend</strong>Friends nearby can scan this. Or invite someone by username.</div></div><button class="go" style="margin-top:12px" onclick="openInvite()">Invite by username</button>`;
   }
-  else $('waitMsg').innerHTML = `<strong class="dots">${esc(cur.name)} is choosing</strong>Their move will appear on the route.`;
+  else $('waitMsg').innerHTML = `<strong><span class="dots">${esc(cur.name)} is choosing</span> <span class="clock" hidden></span></strong>${timed() ? 'They have 10 minutes per move, or they\'re out.' : 'Their move will appear on the route.'}${me && !me.guest && !alertsOn() ? '<br><button class="linkbtn" onclick="openAcct()">Get an alert when it\'s your move</button>' : ''}`;
+  if (P.length && cur.out && !done) $('waitMsg').innerHTML = '<strong class="dots">Passing the turn</strong>';
 
   $('turnName').textContent = gameRef ? 'Your move' : `${cur.name}'s move`;
+  tickClock();
   const hl = Math.max(0, hintsLeft(g.turn));
   $('hint').textContent = `Hint ${hl}/${MAX_HINTS}`; $('hint').disabled = hl === 0;
   $('hint').setAttribute('aria-label', `Hint, ${hl} left`);
@@ -771,7 +1011,8 @@ function render() {
   $('play').textContent = pending ? `Play ${pending.toUpperCase()}` : 'Play';
 
   if (done) {
-    const pts = g.lastPts || letterPoints(g), top = Math.max(...pts), leaders = pts.map((v, i) => v === top ? i : -1).filter(i => i >= 0);
+    const pts = g.lastPts || letterPoints(g), top = Math.max(...pts);
+    const leaders = g.how === 'last' ? [g.winner] : pts.map((v, i) => v === top ? i : -1).filter(i => i >= 0);
     const w = P[leaders[0]], tie = leaders.length > 1;
     $('winTitle').innerHTML = tie ? 'A tie this round' : `<span class="line" style="background:${color(leaders[0])}">${esc((w.name[0] || '?').toUpperCase())}</span>${esc(w.id === myId && gameRef ? 'You win the round' : w.name + ' wins the round')}`;
     $('game').style.setProperty('--n', n);
@@ -783,9 +1024,11 @@ function render() {
     if (wasHidden) { setTimeout(() => sfx.flutter(n), 200); setTimeout(sfx.chime, 250 + n * 90); }
     $('winFlaps').innerHTML = flaps(g.target, {own: holdersAt(g.chain, g.target).map(p => p >= 0 ? color(p) : null)});
     [...$('winFlaps').children].forEach((f, i) => { if (!f.classList.contains('own')) f.classList.add('hot'); if (wasHidden) { f.classList.add('flip'); f.style.animationDelay = `${200 + i * 90}ms`; } });
-    $('winText').textContent = `${P[g.winner].name} reached ${g.target.toUpperCase()} in ${moves} moves. Letters held: ${P.map((p, i) => `${p.name} ${pts[i]}`).join(', ')}.`;
+    const heldTxt = `Letters held: ${P.filter(p => !p.out).map(p => `${p.name} ${pts[P.indexOf(p)]}`).join(', ')}.`;
+    $('winText').textContent = g.how === 'last' ? `Everyone else left, so ${P[g.winner].name} is the last one standing. ${heldTxt}` : `${P[g.winner].name} reached ${g.target.toUpperCase()} in ${moves} moves. ${heldTxt}`;
+    $('again').hidden = !!meOut;
   }
-  $('win').hidden = !done;
+  $('win').hidden = !done || !!meOut;
 }
 
 function pickLetter(c) {
@@ -803,14 +1046,14 @@ function play() {
   const next = structuredClone(g);
   next.chain.push({w, p: g.turn});
   if (w === next.target) { next.winner = g.turn; next.lastPts = letterPoints(next); next.players.forEach((p, i) => p.score += next.lastPts[i]); }
-  else next.turn = (g.turn + 1) % g.players.length;
+  else { next.turn = nextTurn(g, g.turn); next.turnAt = Date.now(); }
   resetPick(); shownTiles = ''; save(next);
 }
 function nextRound() {
   const n = g.target.length, p = randomPair(n);
   if (!p) return $('winText').textContent = 'No new words of that length connect. Leave and set up a new game.';
-  const first = (g.round || 1) % g.players.length;
-  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2], public: !!g.public, ...(g.loc ? {loc: g.loc} : {})}, g.players, first, (g.round || 1) + 1));
+  const players = alive(g), first = (g.round || 1) % players.length; // players who left drop out for good
+  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2], public: !!g.public, ...(g.loc ? {loc: g.loc} : {})}, players, first, (g.round || 1) + 1));
 }
 
 // ---------- check a word: it's in the game dictionary; fetch a meaning so people can see it's real ----------
@@ -914,7 +1157,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') play();
 });
 $('play').onclick = play;
-$('pass').onclick = () => { if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: (g.turn + 1) % g.players.length}); } };
+$('pass').onclick = () => { if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: nextTurn(g, g.turn), turnAt: Date.now()}); } };
 $('hint').onclick = () => {
   if (!myTurn() || hintsLeft(g.turn) <= 0) return;
   const lw = last(), {prev} = bfs(lw, g.target, 150000, new Set(g.chain.map(s => s.w).filter(w => w !== lw)));
@@ -926,11 +1169,44 @@ $('hint').onclick = () => {
   $('hintOut').textContent = `Try ${path[1].toUpperCase()}. You'd be ${path.length - 2} move${path.length === 3 ? '' : 's'} away. ${left ? `${left} hint${left === 1 ? '' : 's'} left.` : 'That was your last hint.'}`;
   save(next);
 };
-$('quit').onclick = leave; $('toSetup').onclick = leave; $('again').onclick = nextRound;
-$('codeChip').onclick = openInvite; $('sendLink').onclick = sendLink;
+$('quit').onclick = askLeave; $('toSetup').onclick = () => gameRef ? quitOnline() : leave(); $('again').onclick = nextRound;
+$('leaveYes').onclick = quitOnline;
+$('inviteBtn').onclick = openInvite; $('sendLink').onclick = sendLink; $('invForm').onsubmit = sendInvite;
+$('meChip').onclick = openAcct; $('signOut').onclick = signOut; $('alertBtn').onclick = enableAlerts;
+$('emailForm').onsubmit = e => { e.preventDefault(); emailAuth(false); }; $('signUp').onclick = () => emailAuth(true);
+$('gSign').onclick = googleAuth;
+$('guestBtn').onclick = () => askName('guest', 'guest_' + String(Math.random() * 1e4 | 0).padStart(4, '0'));
+$('saveName').onclick = saveName; $('uname').onkeydown = e => { if (e.key === 'Enter') saveName(); };
+$('nameBack').onclick = async () => { if (naming === 'account') { profFor = ''; await db.auth.signOut(); } naming = null; showWho(); };
+addEventListener('hashchange', () => { const c = (location.hash.match(/^#g-([A-Z0-9]{3,8})$/i) || [])[1]; if (c) joinGame(c); }); // tapped an alert while the app was open
+
+// ---------- turn alerts: web push (iPhone needs the home-screen app, iOS 16.4+) ----------
+const alertsOn = () => window.Notification && Notification.permission === 'granted' && localStorage.getItem('wl-alerts') === me?.id;
+function showAlerts() {
+  const on = alertsOn();
+  $('alertBtn').hidden = on; $('alertBtn').disabled = false;
+  $('alertNote').textContent = me && me.guest ? 'Create a free account to get alerts when the app is closed. Guests hear a chime while the app is open.'
+    : on ? "Alerts are on. You'll get one when it's your move or a friend invites you." : "Get a notification when it's your move or a friend invites you, even with the app closed.";
+  if (me && me.guest) $('alertBtn').hidden = true;
+}
+async function enableAlerts() {
+  const note = m => $('alertNote').textContent = m;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification)
+    return note(isIOS ? 'On iPhone, add Word Ladder to your Home Screen first (tap Share, then Add to Home Screen). Open it from there and turn alerts on.' : "This browser can't show alerts.");
+  $('alertBtn').disabled = true;
+  try {
+    if (await Notification.requestPermission() !== 'granted') { $('alertBtn').disabled = false; return note('Alerts are blocked. Allow notifications for Word Ladder in your phone settings, then try again.'); }
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    const {data: key, error: kErr} = await db.rpc('vapid_public'); if (kErr || !key) throw kErr || new Error('no key');
+    const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bytes});
+    const {error} = await db.rpc('save_push', {sub: sub.toJSON()}); if (error) throw error;
+    localStorage.setItem('wl-alerts', me.id); showAlerts();
+  } catch (e) { $('alertBtn').disabled = false; note(`Couldn't turn on alerts (${e.message || e}).`); }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 document.querySelectorAll('.sheet:not(#win)').forEach(sh => sh.onclick = e => { if (e.target === sh) closeSheets(); });
-$('haveCode').onclick = () => openCode();
 $('feed').onclick = e => { const r = e.target.closest('.room'); if (r && !r.disabled) joinGame(r.dataset.code); };
 $('toastJoin').onclick = () => { $('toast').hidden = true; joinGame($('toastJoin').dataset.code); };
 $('vOpen').onclick = () => setVis(true); $('vPrivate').onclick = () => setVis(false);
@@ -938,9 +1214,7 @@ $('wOnline').onclick = () => { setWhere('online'); loadFeed(); }; $('wLocal').on
 $('mRandom').onclick = () => setMode('random'); $('mCustom').onclick = () => setMode('custom');
 $('lenDown').onclick = () => setLen(wordLen - 1); $('lenUp').onclick = () => setLen(wordLen + 1);
 $('start').onclick = openNew; $('create').onclick = createGame;
-$('join').onclick = () => joinGame($('joinCode').value);
 $('addP').onclick = () => { localPlayers.push({name: `Player ${localPlayers.length + 1}`}); renderPlayers(); };
-$('nick').value = localStorage.getItem('wl-nick') || '';
 const hashCode = ((location.hash.match(/^#g-([A-Z0-9]{3,8})$/i) || [])[1] || '').toUpperCase();
 
 // The one orchestrated moment: the title board flips in on load.
@@ -958,13 +1232,21 @@ $('installOk').onclick = () => { $('installTip').hidden = true; localStorage.set
   } catch (e) { return $('status').textContent = `The dictionary didn't load (${e.message}). Reload to try again.`; }
   $('status').textContent = 'Change one letter per turn. Put a destination letter in place to hold it; if someone changes it, you lose it.';
   $('start').disabled = false;
-  myId = localStorage.getItem('wl-id') || crypto.randomUUID(); localStorage.setItem('wl-id', myId);
+  localStorage.removeItem('wl-id'); localStorage.removeItem('wl-nick'); // from before accounts
   if (!window.supabase) { $('onlineErr').textContent = "Online play didn't load. Check your internet and reload, or play on one phone."; return; }
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Arrived from a QR code, shared link or alert: join once signed in.
+  pendingJoin = hashCode;
+  db.auth.onAuthStateChange((ev, s) => {
+    if (ev === 'SIGNED_OUT') { if (me && !me.guest) setMe(null); return; }
+    // Supabase calls inside this callback can deadlock, so load the profile just after it.
+    if (s && (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN')) setTimeout(() => loadProfile(s.user));
+    else if (ev === 'INITIAL_SESSION') showWho();
+  });
+  // Google shows only once it's switched on in Supabase.
+  fetch(SUPABASE_URL + '/auth/v1/settings', {headers: {apikey: SUPABASE_KEY}}).then(r => r.json()).then(s => $('gSign').hidden = !s.external?.google).catch(() => {});
   watchLobby(); loadFeed();
   if (localStorage.getItem('wl-near') === 'on') locate(); // already allowed before, so no new prompt
-  // Arrived from a QR code or shared link: join straight away, or ask for a name first.
-  if (hashCode) $('nick').value ? joinGame(hashCode) : openCode(hashCode);
 })();
 </script>
 </body>
