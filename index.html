@@ -97,9 +97,47 @@ h2{font:700 22px/1.1 var(--cond);margin:0 0 8px}
 .pl.now{background:var(--ink);color:var(--ground)}
 
 /* one-screen game: route scrolls inside, controls docked at the bottom */
-body.playing{height:100dvh;overflow:hidden;padding-bottom:0}
-body.playing main{height:100%;display:flex;flex-direction:column}
+body{height:100dvh;overflow:hidden}
+main{height:100%;display:flex;flex-direction:column}
+body.playing{padding-bottom:0}
 body.playing .top{margin-bottom:10px}
+#setup{flex:1;min-height:0;display:flex;flex-direction:column}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.feedhead{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 8px}
+.feedhead h2{margin:0}
+.live{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:#00975F;animation:pulse 1.6s ease-in-out infinite;--c:#00975F}
+.feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+.feed::-webkit-scrollbar{display:none}
+.room{width:100%;border:0;background:var(--panel);border-radius:16px;padding:12px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;margin-bottom:8px}
+.room .line{width:34px;height:34px;font-size:17px}
+.room strong{display:block;font:700 19px/1.1 var(--cond)}
+.room small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.room em{font-style:normal;font-weight:700;font-size:14px;background:var(--signal);color:#15171A;padding:7px 14px;border-radius:999px}
+.room:disabled em{background:var(--ground);color:var(--muted)}
+.empty{color:var(--muted);font-size:15px;padding:18px 4px;line-height:1.5}
+.cta{flex:none;display:grid;gap:8px;padding-top:12px}
+.soft{border:0;border-radius:16px;padding:15px;background:var(--panel);font-weight:600}
+.sheet.light .in{background:var(--ground);color:var(--ink)}
+.sheet.light .ghostbtn{color:var(--ink);text-decoration-color:var(--rule)}
+.note2{color:var(--muted);font-size:14px;margin:8px 0 0}
+.sheet.light .note2{margin:6px 0 14px}
+#visBox .note2{margin:8px 0 0}
+.codein{font:700 26px/1 var(--cond)!important;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.codein::placeholder{font:500 17px var(--sans);letter-spacing:0;text-transform:none}
+.qr{background:#fff;border-radius:18px;padding:14px;width:min(220px,60vw);margin:0 auto}
+.qr svg{display:block;width:100%;height:auto}
+.codeflaps{justify-content:center;--n:5}
+.sheet .codeflaps{margin:16px 0 18px}
+.sheet .codeflaps .flap{--w:40px}
+.waitqr{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;margin-top:4px}
+.waitqr .qr{width:120px;padding:8px;border-radius:12px;margin:0}
+.waitqr .code2{font:700 26px/1 var(--cond);letter-spacing:.14em;color:var(--ink);margin:6px 0 4px}
+.toast{position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:9;max-width:496px;margin:0 auto;background:var(--board);color:var(--flap-ink);
+  border-radius:18px;padding:10px 10px 10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgb(0 0 0/.35);animation:drop .35s cubic-bezier(.2,.8,.3,1)}
+.toast span:nth-child(2){flex:1;font-weight:600;font-size:15px}
+.toast button{border:0;background:var(--signal);color:#15171A;font-weight:700;border-radius:999px;padding:9px 16px}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
 #game{flex:1;min-height:0;display:flex;flex-direction:column}
 .route{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-top:10px;
   -webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px)}
@@ -165,7 +203,7 @@ body.playing .top{margin-bottom:10px}
 .sheet p{color:#B9BDB4;margin:0 0 20px}
 .sheet .ghostbtn{width:100%;color:var(--flap-ink);text-decoration-color:#555;margin-top:8px}
 
-@media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after,.stop.next .rail i{animation:none}.tiles .flap{transition:none}}
+@media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after,.stop.next .rail i,.toast,.live i{animation:none}.tiles .flap{transition:none}}
 </style>
 </head>
 <body>
@@ -185,47 +223,28 @@ body.playing .top{margin-bottom:10px}
       <p id="status">Loading the dictionary…</p>
     </div>
 
-    <div class="block">
-      <div class="seg" role="group" aria-label="How you're playing">
-        <button id="wOnline" aria-pressed="true">Online</button>
-        <button id="wLocal" aria-pressed="false">One phone</button>
-      </div>
+    <div class="seg" role="group" aria-label="How you're playing" style="margin-bottom:12px">
+      <button id="wOnline" aria-pressed="true">Online</button>
+      <button id="wLocal" aria-pressed="false">One phone</button>
     </div>
 
-    <div class="block" id="onlineBox">
+    <div class="pane" id="onlineBox">
       <input class="field" type="text" id="nick" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
-      <div class="join">
-        <input class="field" type="text" id="joinCode" maxlength="8" placeholder="Friend's game code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Game code">
-        <button class="dark" id="join">Join</button>
-      </div>
       <p class="err" id="onlineErr" role="alert"></p>
-      <div class="or">or start a new game</div>
+      <div class="feedhead"><h2>Open rooms</h2><span class="live"><i></i>Live</span></div>
+      <div class="feed" id="feed" aria-live="polite"></div>
     </div>
 
-    <div class="block" id="localBox" hidden>
+    <div class="pane" id="localBox" hidden>
       <h2>Players</h2>
-      <div id="players"></div>
+      <div class="feed" id="players"></div>
       <button class="ghostbtn" id="addP">Add a player</button>
     </div>
 
-    <div class="block">
-      <div class="seg" role="group" aria-label="Word choice" style="margin-bottom:8px">
-        <button id="mRandom" aria-pressed="true">Surprise me</button>
-        <button id="mCustom" aria-pressed="false">I'll pick</button>
-      </div>
-      <div class="stepper" id="randomBox">
-        <button id="lenDown" aria-label="Fewer letters">−</button>
-        <output id="lenOut" aria-live="polite">4<small>letters</small></output>
-        <button id="lenUp" aria-label="More letters">+</button>
-      </div>
-      <div class="two" id="customBox" hidden>
-        <input class="field" type="text" id="cStart" placeholder="Start word" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Start word">
-        <input class="field" type="text" id="cEnd" placeholder="Destination" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Destination word">
-      </div>
-      <p class="err" id="setupErr" role="alert"></p>
+    <div class="cta">
+      <button class="go" id="start" disabled>Create a room</button>
+      <button class="soft" id="haveCode">Join with a code</button>
     </div>
-
-    <button class="go" id="start" disabled>Create game</button>
   </section>
 
   <section id="game" hidden>
@@ -259,9 +278,68 @@ body.playing .top{margin-bottom:10px}
       <button class="ghostbtn" id="toSetup">Leave game</button>
     </div>
   </div>
+
+  <div class="sheet light" id="newSheet" hidden>
+    <div class="in" role="dialog" aria-labelledby="newTitle">
+      <h3 id="newTitle">New room</h3>
+      <div class="seg" role="group" aria-label="Word choice" style="margin:16px 0 8px">
+        <button id="mRandom" aria-pressed="true">Surprise me</button>
+        <button id="mCustom" aria-pressed="false">I'll pick</button>
+      </div>
+      <div class="stepper" id="randomBox">
+        <button id="lenDown" aria-label="Fewer letters">−</button>
+        <output id="lenOut" aria-live="polite">4<small>letters</small></output>
+        <button id="lenUp" aria-label="More letters">+</button>
+      </div>
+      <div class="two" id="customBox" hidden>
+        <input class="field" type="text" id="cStart" placeholder="Start word" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Start word">
+        <input class="field" type="text" id="cEnd" placeholder="Destination" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Destination word">
+      </div>
+      <div id="visBox">
+        <div class="seg" role="group" aria-label="Who can join" style="margin-top:14px">
+          <button id="vOpen" aria-pressed="true">Open room</button>
+          <button id="vPrivate" aria-pressed="false">Private</button>
+        </div>
+        <p class="note2" id="visNote">Shows up in everyone's open rooms, so anyone can join.</p>
+      </div>
+      <p class="err" id="setupErr" role="alert"></p>
+      <button class="go" id="create" style="margin-top:14px">Create room</button>
+      <button class="ghostbtn" data-close>Cancel</button>
+    </div>
+  </div>
+
+  <div class="sheet light" id="codeSheet" hidden>
+    <div class="in" role="dialog" aria-labelledby="codeTitle">
+      <h3 id="codeTitle">Join with a code</h3>
+      <p class="note2">Or point your camera at a friend's QR code.</p>
+      <input class="field" type="text" id="nick2" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name" style="margin-bottom:8px">
+      <input class="field codein" type="text" id="joinCode" maxlength="8" placeholder="Game code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Game code">
+      <p class="err" id="codeErr" role="alert"></p>
+      <button class="go" id="join" style="margin-top:14px">Join</button>
+      <button class="ghostbtn" data-close>Cancel</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="inviteSheet" hidden>
+    <div class="in" role="dialog" aria-labelledby="invTitle">
+      <h3 id="invTitle">Invite friends</h3>
+      <p>Friends nearby can scan this with their phone camera.</p>
+      <div class="qr" id="qrBig"></div>
+      <div class="flaps codeflaps" id="invFlaps"></div>
+      <button class="go" id="sendLink">Send the link</button>
+      <button class="ghostbtn" data-close>Done</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status">
+    <span class="line" id="toastBadge"></span>
+    <span id="toastText"></span>
+    <button id="toastJoin">Join</button>
+  </div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 // Public client key: safe in the page, row-level security limits it to the games table.
 const SUPABASE_URL = 'https://jbxewxzwcypyyackjxuo.supabase.co', SUPABASE_KEY = 'sb_publishable_errqneTf9-8xODn6Z7LpDQ_ClhXyPAK';
@@ -388,8 +466,32 @@ function renderPlayers() {
 function setWhere(w) {
   where = w; $('wOnline').setAttribute('aria-pressed', w === 'online'); $('wLocal').setAttribute('aria-pressed', w === 'local');
   $('onlineBox').hidden = w !== 'online'; $('localBox').hidden = w !== 'local';
-  $('start').textContent = w === 'online' ? 'Create game' : 'Start game';
+  $('start').textContent = w === 'online' ? 'Create a room' : 'Start a game';
+  $('haveCode').hidden = w !== 'online';
 }
+let isPublic = true;
+function setVis(v) {
+  isPublic = v; $('vOpen').setAttribute('aria-pressed', v); $('vPrivate').setAttribute('aria-pressed', !v);
+  $('visNote').textContent = v ? "Shows up in everyone's open rooms, so anyone can join." : 'Only people you invite with the QR code or link can join.';
+}
+// ---------- sheets ----------
+function openSheet(id) { document.querySelectorAll('.sheet:not(#win)').forEach(x => x.hidden = x.id !== id); }
+function closeSheets() { document.querySelectorAll('.sheet:not(#win)').forEach(x => x.hidden = true); }
+function openNew() {
+  if (where === 'online' && (!nickOk() || !needDb())) return;
+  $('newTitle').textContent = where === 'online' ? 'New room' : 'New game';
+  $('create').textContent = where === 'online' ? 'Create room' : 'Start game';
+  $('visBox').hidden = where !== 'online'; $('setupErr').textContent = '';
+  openSheet('newSheet');
+}
+function openCode(code = '') {
+  $('joinCode').value = code; $('codeErr').textContent = '';
+  $('nick2').value = $('nick').value; $('nick2').hidden = !!$('nick').value.trim();
+  $('codeTitle').textContent = code ? `Join game ${code}` : 'Join with a code';
+  openSheet('codeSheet');
+  ($('nick2').hidden ? $('joinCode') : $('nick2')).focus();
+}
+const joinErr = m => { $('onlineErr').textContent = m; $('codeErr').textContent = m; };
 function setMode(m) {
   mode = m; $('mRandom').setAttribute('aria-pressed', m === 'random'); $('mCustom').setAttribute('aria-pressed', m === 'custom');
   $('randomBox').hidden = m !== 'random'; $('customBox').hidden = m !== 'custom'; $('setupErr').textContent = '';
@@ -400,13 +502,14 @@ function setLen(n) {
   $('lenDown').disabled = wordLen === 3; $('lenUp').disabled = wordLen === 15;
 }
 function nickOk() {
-  const n = $('nick').value.trim();
-  if (!n) { $('onlineErr').textContent = 'Type your name first.'; $('nick').focus(); return null; }
+  const n = ($('nick').value.trim() || $('nick2').value.trim());
+  if (!n) { joinErr('Type your name first.'); ($('codeSheet').hidden ? $('nick') : $('nick2')).focus(); return null; }
+  $('nick').value = $('nick2').value = n; joinErr('');
   localStorage.setItem('wl-nick', n); return n;
 }
 function needDb() {
   if (db) return true;
-  $('onlineErr').textContent = "Online play couldn't connect. Check your internet and reload, or play on one phone.";
+  joinErr("Online play couldn't connect. Check your internet and reload, or play on one phone.");
   return false;
 }
 
@@ -419,22 +522,23 @@ async function createGame() {
   const nick = nickOk(); if (!nick || !needDb()) return;
   const code = Array.from({length: 5}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random() * 31 | 0]).join('');
   gameRef = gameDoc(code);
-  g = newRound(words, [{id: myId, name: nick, score: 0}], 0, 1);
+  g = newRound({...words, public: isPublic}, [{id: myId, name: nick, score: 0}], 0, 1);
   try { await gameRef.set(g); } catch (e) { $('setupErr').textContent = `Couldn't create the game (${e.message || e.code}).`; return; }
   listen(code);
 }
 async function joinGame(code) {
-  code = code.trim().toUpperCase(); $('onlineErr').textContent = '';
-  if (!code) return $('onlineErr').textContent = 'Type the game code your friend sent.';
+  code = code.trim().toUpperCase(); joinErr('');
   const nick = nickOk(); if (!nick || !needDb()) return;
+  if (!code) return joinErr('Type the game code your friend sent.');
   gameRef = gameDoc(code);
   try {
     const snap = await gameRef.get();
-    if (!snap.exists) { gameRef = null; return $('onlineErr').textContent = `No game with code ${code}. Check it with your friend.`; }
+    if (!snap.exists) { gameRef = null; return joinErr(`No game with code ${code}. Check it with your friend.`); }
     const data = snap.data();
+    if (!data.players.some(p => p.id === myId) && data.players.length >= MAX_PLAYERS) { gameRef = null; return joinErr('That room is full. Try another one.'); }
     // shortcut: read-then-write, so two people joining in the same second could overwrite each other; rejoin fixes it.
     if (!data.players.some(p => p.id === myId)) await gameRef.update({players: [...data.players, {id: myId, name: nick, score: 0}]});
-  } catch (e) { gameRef = null; return $('onlineErr').textContent = `Couldn't join (${e.message || e.code}).`; }
+  } catch (e) { gameRef = null; return joinErr(`Couldn't join (${e.message || e.code}).`); }
   listen(code);
 }
 function listen(code) {
@@ -446,21 +550,68 @@ function listen(code) {
   unsub = gameRef.onSnapshot(s => { if (s.exists) { const was = g && g.chain.length; g = s.data(); if (g.chain.length !== was) resetPick(); render(); } },
     e => { $('moveErr').textContent = `Lost the connection to this game (${e.message || e.code}). Reload to reconnect.`; });
 }
-function showGame() { shownChain = 0; document.body.classList.add('playing'); $('setup').hidden = true; $('game').hidden = false; $('codeChip').hidden = !gameRef; $('mark').hidden = true; $('quit').hidden = false; resetPick(); scrollTo(0, 0); }
+function showGame() { shownChain = 0; closeSheets(); $('toast').hidden = true; document.body.classList.add('playing'); $('setup').hidden = true; $('game').hidden = false; $('codeChip').hidden = !gameRef; $('mark').hidden = true; $('quit').hidden = false; resetPick(); scrollTo(0, 0); }
 function leave() {
   if (unsub) unsub(); unsub = null; gameRef = null; g = null;
   history.replaceState(null, '', location.pathname + location.search);
   $('win').hidden = true; $('game').hidden = true; $('setup').hidden = false; $('codeChip').hidden = true;
   document.body.classList.remove('playing'); $('mark').hidden = false; $('quit').hidden = true;
+  loadFeed();
 }
-async function invite() {
-  const code = $('codeChip').dataset.code, url = `${location.origin}${location.pathname}#g-${code}`;
+const joinUrl = code => `${location.origin}${location.pathname}#g-${code}`;
+// QR code as inline SVG; returns '' if the QR library didn't load.
+function qrSvg(text) {
+  if (!window.qrcode) return '';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({cellSize: 4, margin: 0, scalable: true});
+}
+function openInvite() {
+  const code = $('codeChip').dataset.code;
+  $('qrBig').innerHTML = qrSvg(joinUrl(code)); $('qrBig').hidden = !$('qrBig').innerHTML;
+  $('invFlaps').innerHTML = flaps(code.toLowerCase());
+  openSheet('inviteSheet');
+}
+async function sendLink() {
+  const code = $('codeChip').dataset.code, url = joinUrl(code);
   const text = `Play Word Ladder with me. Game code ${code}`;
   if (navigator.share) { try { return await navigator.share({title: 'Word Ladder', text, url}); } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(`${text}: ${url}`); toastInvite('Invite link copied'); }
-  catch { toastInvite(url); }
+  try { await navigator.clipboard.writeText(`${text}: ${url}`); $('sendLink').textContent = 'Link copied'; setTimeout(() => $('sendLink').textContent = 'Send the link', 1800); }
+  catch { $('sendLink').textContent = url; }
 }
-function toastInvite(msg) { const w = $('waitMsg').querySelector('.note'); if (w) w.textContent = msg; else $('moveErr').textContent = msg; }
+
+// ---------- open rooms feed ----------
+const MAX_PLAYERS = 8, FRESH_MIN = 30;
+let feedTimer = 0, lastRooms = [];
+async function loadFeed() {
+  if (!db || where !== 'online' || $('setup').hidden) return;
+  const since = new Date(Date.now() - FRESH_MIN * 60e3).toISOString();
+  const {data, error} = await db.from('games').select('code,state,updated_at').eq('state->>public', 'true').gte('updated_at', since).order('updated_at', {ascending: false}).limit(25);
+  if (error) return $('feed').innerHTML = `<p class="empty">Couldn't load open rooms (${esc(error.message)}). Pull down to reload.</p>`;
+  lastRooms = data || [];
+  $('feed').innerHTML = lastRooms.length ? lastRooms.map(r => {
+    const st = r.state, P = st.players || [], host = P[0] || {name: '?'}, mine = P.some(p => p.id === myId), full = !mine && P.length >= MAX_PLAYERS;
+    const playing = P.length >= 2 ? `${P.length} playing` : 'Waiting for players';
+    return `<button class="room" data-code="${esc(r.code)}" ${full ? 'disabled' : ''}><span class="line" style="background:${color(0)}">${esc((host.name[0] || '?').toUpperCase())}</span>
+      <span><strong>${esc(host.name)}'s room</strong><small>${(st.target || '').length} letters, ${playing}${st.round > 1 ? `, round ${st.round}` : ''}</small></span>
+      <em>${full ? 'Full' : mine ? 'Rejoin' : 'Join'}</em></button>`;
+  }).join('') : '<p class="empty">No open rooms right now. Create one and it shows up here for everyone.</p>';
+}
+function watchLobby() {
+  db.channel('lobby').on('postgres_changes', {event: '*', schema: 'public', table: 'games'}, p => {
+    clearTimeout(feedTimer); feedTimer = setTimeout(loadFeed, 400);
+    const st = p.new && p.new.state;
+    // Someone just opened a public room: pop it up, wherever you are on the home screen.
+    if (p.eventType === 'INSERT' && st && st.public && st.players?.[0]?.id !== myId && !$('setup').hidden) showToast(p.new.code, st.players[0].name);
+  }).subscribe();
+  setInterval(loadFeed, 60e3); // drop rooms that went quiet
+}
+let toastTimer = 0;
+function showToast(code, name) {
+  $('toastBadge').textContent = (name[0] || '?').toUpperCase(); $('toastBadge').style.background = color(0);
+  $('toastText').textContent = `${name} just opened a room`;
+  $('toastJoin').dataset.code = code; $('toast').hidden = false; sfx.flutter(4);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 9000);
+}
 
 // ---------- game ----------
 const last = () => g.chain.at(-1).w;
@@ -494,7 +645,10 @@ function render() {
   if (moved || first) { const r = $('route'); requestAnimationFrame(() => r.scrollTo({top: r.scrollHeight, behavior: first || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); }
   if (moved) sfx.flutter(3);
 
-  if (lonely) $('waitMsg').innerHTML = `<strong>Invite a friend</strong>The game starts as soon as someone joins.<button class="go" style="margin-top:12px" onclick="invite()">Send invite</button><div class="note"></div>`;
+  if (lonely) {
+    const code = $('codeChip').dataset.code, qr = qrSvg(joinUrl(code));
+    $('waitMsg').innerHTML = `<div class="${qr ? 'waitqr' : ''}">${qr ? `<div class="qr">${qr}</div>` : ''}<div><strong>Invite a friend</strong>Scan to join, or share code<div class="code2">${esc(code)}</div></div></div><button class="go" style="margin-top:12px" onclick="sendLink()">Send the link</button>`;
+  }
   else $('waitMsg').innerHTML = `<strong class="dots">${esc(cur.name)} is choosing</strong>Their move will appear on the route.`;
 
   $('turnName').textContent = gameRef ? 'Your move' : `${cur.name}'s move`;
@@ -549,7 +703,7 @@ function nextRound() {
   const n = g.target.length, p = randomPair(n);
   if (!p) return $('winText').textContent = 'No new words of that length connect. Leave and set up a new game.';
   const first = (g.round || 1) % g.players.length;
-  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2]}, g.players, first, (g.round || 1) + 1));
+  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2], public: !!g.public}, g.players, first, (g.round || 1) + 1));
 }
 
 // ---------- sound: synthesized split-flap clicks, no audio files ----------
@@ -641,16 +795,21 @@ $('hint').onclick = () => {
   save(next);
 };
 $('quit').onclick = leave; $('toSetup').onclick = leave; $('again').onclick = nextRound;
-$('codeChip').onclick = invite;
-$('wOnline').onclick = () => setWhere('online'); $('wLocal').onclick = () => setWhere('local');
+$('codeChip').onclick = openInvite; $('sendLink').onclick = sendLink;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+document.querySelectorAll('.sheet:not(#win)').forEach(sh => sh.onclick = e => { if (e.target === sh) closeSheets(); });
+$('haveCode').onclick = () => openCode();
+$('feed').onclick = e => { const r = e.target.closest('.room'); if (r && !r.disabled) joinGame(r.dataset.code); };
+$('toastJoin').onclick = () => { $('toast').hidden = true; joinGame($('toastJoin').dataset.code); };
+$('vOpen').onclick = () => setVis(true); $('vPrivate').onclick = () => setVis(false);
+$('wOnline').onclick = () => { setWhere('online'); loadFeed(); }; $('wLocal').onclick = () => setWhere('local');
 $('mRandom').onclick = () => setMode('random'); $('mCustom').onclick = () => setMode('custom');
 $('lenDown').onclick = () => setLen(wordLen - 1); $('lenUp').onclick = () => setLen(wordLen + 1);
-$('start').onclick = createGame;
+$('start').onclick = openNew; $('create').onclick = createGame;
 $('join').onclick = () => joinGame($('joinCode').value);
 $('addP').onclick = () => { localPlayers.push({name: `Player ${localPlayers.length + 1}`}); renderPlayers(); };
 $('nick').value = localStorage.getItem('wl-nick') || '';
-const hashCode = (location.hash.match(/^#g-([A-Z0-9]{3,8})$/i) || [])[1];
-if (hashCode) $('joinCode').value = hashCode.toUpperCase();
+const hashCode = ((location.hash.match(/^#g-([A-Z0-9]{3,8})$/i) || [])[1] || '').toUpperCase();
 
 // The one orchestrated moment: the title board flips in on load.
 $('heroA').innerHTML = flaps('word') + '<span class="sp"></span>' + flaps('ladder');
@@ -666,7 +825,9 @@ renderPlayers(); setLen(4);
   myId = localStorage.getItem('wl-id') || crypto.randomUUID(); localStorage.setItem('wl-id', myId);
   if (!window.supabase) { $('onlineErr').textContent = "Online play didn't load. Check your internet and reload, or play on one phone."; return; }
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  if (hashCode && $('nick').value) joinGame(hashCode);
+  watchLobby(); loadFeed();
+  // Arrived from a QR code or shared link: join straight away, or ask for a name first.
+  if (hashCode) $('nick').value ? joinGame(hashCode) : openCode(hashCode);
 })();
 </script>
 </body>
