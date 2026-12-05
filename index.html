@@ -3,153 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Word Ladder Party</title>
+<meta name="theme-color" content="#E4E6E1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1113" media="(prefers-color-scheme: dark)">
+<title>Word Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#fff6e6,#14122b);--card:light-dark(#ffffff,#211e40);--ink:light-dark(#1e1633,#f5efff);
-  --muted:light-dark(#6b6080,#a9a0c8);--line:light-dark(#ecdcc0,#3a3566);--accent:#ff5a36;--accent2:light-dark(#3b2bd6,#9d8cff);
-  --bad:light-dark(#c8102e,#ff7a8a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  --ground:light-dark(#E4E6E1,#0B0C0D);--panel:light-dark(#F5F6F2,#1A1D20);--ink:light-dark(#15171A,#ECEDE8);
+  --muted:light-dark(#5B6168,#9BA1A7);--rule:light-dark(#CDD0CA,#2B2F33);
+  --board:#17191C;--flap-hi:#353A3F;--flap-lo:#2A2E32;--flap-ink:#F3F0E6;--signal:#FFC915;--signal-deep:#C79800;--bad:light-dark(#B3261E,#FF8A80);
+  --cond:"Barlow Condensed",system-ui,sans-serif;--sans:"Barlow",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 ui-rounded,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;
-  padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
-main{max-width:560px;margin:0 auto}
-h1{font-size:30px;margin:4px 0 2px;letter-spacing:-.02em}h1 span{color:var(--accent)}
-.sub{color:var(--muted);margin:0 0 18px}
-.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.45 var(--sans);-webkit-tap-highlight-color:transparent;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
 input,button{font:inherit;color:inherit}
-input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px}
-input[type=text]:focus{outline:none;border-color:var(--accent2)}
-button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.4;cursor:default;transform:none}
-.primary{background:var(--accent);color:#fff;width:100%;font-size:19px;padding:15px}
-.ghost{background:transparent;border:2px solid var(--line)}
-.wide{width:100%}
-.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.row input{flex:1}
-.x{background:transparent;color:var(--muted);padding:8px 10px;font-size:20px}
-.dot{width:14px;height:14px;border-radius:50%;flex:none}
-.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;background:var(--bg);border:2px solid var(--line);padding:10px 8px}
-.seg button[aria-pressed=true]{border-color:var(--accent2);color:var(--accent2)}
-.len{display:flex;align-items:center;gap:12px}.len input{flex:1;accent-color:var(--accent)}.len b{font-size:24px;min-width:2ch;text-align:right}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.err{color:var(--bad);min-height:1.4em;margin:8px 0 0;font-weight:600}
-.goal{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.06em}
-.goal .arrow{color:var(--accent)}
-.goal small{display:block;width:100%;text-align:center;font-size:13px;color:var(--muted);letter-spacing:0;text-transform:none;font-weight:500}
-.scores{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-size:14px;font-weight:600}
-.chip.turn{border-color:var(--ink)}
-.ladder{list-style:none;margin:0;padding:0}
-.ladder li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
-.ladder li:last-child{border-bottom:0}
-.word{font:700 22px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;overflow-wrap:anywhere}
-.word mark{background:var(--accent);color:#fff;border-radius:4px;padding:0 1px}
-.who{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
-.target{opacity:.45}
-.turnline{font-size:20px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.tiles{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-bottom:12px}
-.tile{width:min(44px,calc((100vw - 90px)/var(--n)));aspect-ratio:1/1.15;padding:0;font:800 clamp(14px,6vw,24px)/1 ui-monospace,Menlo,monospace;text-transform:uppercase;
-  background:var(--bg);border:2px solid var(--line);border-radius:10px}
-.tile.sel{border-color:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 30%,transparent)}
-.tile.changed{background:var(--accent);color:#fff;border-color:var(--accent)}
-.wheelwrap{position:relative;width:120px;margin:0 auto 12px}
-.wheelwrap::after{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-block:2px solid var(--accent2);border-radius:10px;pointer-events:none}
-.wheel{height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;list-style:none;margin:0;padding:88px 0;
-  -webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
-.wheel::-webkit-scrollbar{display:none}
-.wheel li{height:44px;display:grid;place-items:center;scroll-snap-align:center;font:800 26px/1 ui-monospace,Menlo,monospace;text-transform:uppercase;cursor:pointer;
-  transition:transform .08s,opacity .08s}
-.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.hint{color:var(--accent2);font-weight:600;min-height:1.4em;margin:6px 0 0}
-.wait{text-align:center;color:var(--muted);margin:6px 0}
-.share{display:flex;gap:8px;align-items:center}.share code{flex:1;font-size:22px;font-weight:800;letter-spacing:.15em}
-.win{position:fixed;inset:0;background:rgb(0 0 0/.6);display:grid;place-items:center;padding:20px}
-.win .card{text-align:center;max-width:380px;width:100%}
-.win h2{font-size:28px;color:var(--ink);text-transform:none;letter-spacing:0}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 [hidden]{display:none!important}
-.rules{color:var(--muted);font-size:14px;margin:0}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin-bottom:18px}
+.mark{font:700 22px/1 var(--cond);letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.mark i{width:22px;height:22px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.mark i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
+.code{border:0;background:var(--panel);border-radius:999px;padding:7px 12px 7px 14px;font:700 17px/1 var(--cond);letter-spacing:.12em;display:flex;align-items:center;gap:8px}
+.code svg{width:16px;height:16px}
+
+/* split-flap tiles */
+.flaps{display:flex;gap:var(--gap,4px)}
+.flap{--w:44px;width:var(--w);height:calc(var(--w)*1.32);border-radius:calc(var(--w)*.13);position:relative;flex:none;display:grid;place-items:center;
+  background:linear-gradient(var(--flap-hi) 0 50%,var(--flap-lo) 50% 100%);color:var(--flap-ink);
+  font:700 calc(var(--w)*.86)/1 var(--cond);text-transform:uppercase;box-shadow:0 1px 0 rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.06)}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgb(0 0 0/.55)}
+.flap.hot{background:linear-gradient(#FFD23F 0 50%,var(--signal) 50% 100%);color:#15171A}
+.flap.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--muted)}
+.flap.ghost::after{background:var(--rule)}
+.flip{animation:flip .32s cubic-bezier(.3,.7,.4,1) backwards}
+@keyframes flip{0%{transform:perspective(300px) rotateX(-88deg);filter:brightness(.6)}100%{transform:none}}
+
+/* setup */
+.hero{background:var(--board);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05);border-radius:20px;padding:22px 18px 20px;margin-bottom:22px;color:var(--flap-ink)}
+.hero .flaps{--gap:5px;margin-bottom:6px}
+.hero .flap{--w:min(46px,calc((100vw - 90px)/6))}
+.hero p{margin:14px 0 0;color:#B9BDB4;font-size:16px;max-width:34ch}
+h2{font:700 26px/1.1 var(--cond);margin:0 0 12px}
+.block{margin-bottom:26px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:11px 8px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+.field{width:100%;padding:14px 16px;border-radius:14px;border:0;background:var(--panel);font-size:17px;box-shadow:inset 0 0 0 1.5px transparent}
+.field:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.join{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.join .field{font:700 20px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase}
+.join .field::placeholder{font:500 17px var(--sans);letter-spacing:0;text-transform:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:15px;margin:22px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:8px}
+.stepper button{width:48px;height:48px;border:0;border-radius:11px;background:var(--ground);font:600 26px/1 var(--sans)}
+.stepper output{font:700 34px/1 var(--cond)}.stepper output small{font:500 16px var(--sans);color:var(--muted);margin-left:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.two .field{text-transform:lowercase}
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-bottom:8px}
+.prow .field{padding:12px 14px}
+.x{border:0;background:transparent;color:var(--muted);font-size:24px;width:40px;height:40px;border-radius:10px}
+.ghostbtn{border:0;background:transparent;font-weight:600;padding:10px 0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
+.err{color:var(--bad);font-weight:600;font-size:15px;margin:8px 0 0;min-height:0}
+.err:empty{display:none}
+.rules{color:var(--muted);font-size:15px;margin:18px 0 0;max-width:46ch}
+
+/* buttons */
+.go{width:100%;border:0;border-radius:16px;padding:17px 18px;background:var(--signal);color:#15171A;font:700 21px/1 var(--cond);letter-spacing:.02em;
+  box-shadow:0 4px 0 var(--signal-deep);transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--signal-deep)}
+.go:disabled{background:var(--panel);color:var(--muted);box-shadow:0 4px 0 var(--rule);cursor:default;transform:none}
+.dark{border:0;border-radius:14px;padding:14px 18px;background:var(--ink);color:var(--ground);font-weight:600}
+
+/* players (metro lines) */
+.line{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 14px/1 var(--cond);box-shadow:inset 0 0 0 2px rgb(255 255 255/.25)}
+.players{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 20px;padding:2px 16px}
+.players::-webkit-scrollbar{display:none}
+.pl{display:flex;align-items:center;gap:8px;flex:none;padding:6px 14px 6px 6px;border-radius:999px;background:var(--panel);font-weight:600;font-size:15px}
+.pl b{font:700 18px/1 var(--cond);margin-left:2px}
+.pl.now{background:var(--ink);color:var(--ground)}
+
+/* destination board */
+.board{background:var(--board);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05);color:var(--flap-ink);border-radius:20px;padding:16px 16px 14px;margin-bottom:16px}
+.board .r{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px}
+.board .r+.r{margin-top:8px}
+.board .k{font-size:14px;color:#9EA39A}
+.board .flap{--w:min(40px,calc((100vw - 126px)/var(--n)))}
+.board .meta{margin:12px 0 0;font-size:14px;color:#9EA39A}
+
+/* the route */
+.route{position:relative}
+.stop{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative}
+.stop .rail{position:relative;display:flex;justify-content:center}
+.stop .rail::before{content:"";position:absolute;top:0;bottom:0;width:4px;background:var(--rule);left:12px}
+#played .stop:first-child .rail::before{top:20px}
+.stop.dest .rail::before{bottom:calc(100% - 20px)}
+.stop .rail i{position:relative;margin-top:11px;width:18px;height:18px;border-radius:50%;background:var(--ground);border:4px solid var(--c,var(--ink))}
+.stop .body{padding:4px 0 16px;min-width:0}
+.stop .who{font-size:14px;color:var(--muted);margin-top:6px}
+.stop .flap{--w:min(30px,calc((100vw - 110px)/var(--n)))}
+.stop .flaps{--gap:3px}
+.stop.dest .rail i{width:24px;height:24px;margin-top:8px;border-width:5px;background:var(--signal);border-color:var(--ink)}
+.stop.edit .body{background:var(--panel);border-radius:18px;padding:14px;margin-bottom:16px}
+.stop.edit .rail i{border-color:var(--c);background:var(--c)}
+.turn{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.turn strong{font:700 22px/1 var(--cond)}
+.turn span{font-size:14px;color:var(--muted)}
+.tiles{--gap:5px;justify-content:center;margin-bottom:4px}
+.tiles .flap{--w:min(50px,calc((100vw - 150px)/var(--n)));border:0;padding:0;cursor:pointer;transition:transform .12s}
+.tiles .flap.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink),0 6px 10px rgb(0 0 0/.25)}
+.hintline{font-size:14px;color:var(--muted);text-align:center;margin:10px 0 12px}
+.drum{position:relative;width:96px;margin:8px auto 14px;border-radius:14px;background:var(--board);overflow:hidden}
+.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:88px;pointer-events:none;z-index:1}
+.drum::before{top:0;background:linear-gradient(var(--board),rgb(23 25 28/.15))}
+.drum::after{bottom:0;background:linear-gradient(rgb(23 25 28/.15),var(--board))}
+.drum .band{position:absolute;left:6px;right:6px;top:88px;height:44px;border-radius:9px;background:var(--signal);z-index:0}
+.wheel{position:relative;z-index:0;height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;list-style:none;margin:0;padding:88px 0}
+.wheel::-webkit-scrollbar{display:none}
+.wheel li{height:44px;display:grid;place-items:center;scroll-snap-align:center;font:700 32px/1 var(--cond);text-transform:uppercase;color:var(--flap-ink);cursor:pointer}
+.wheel li[aria-selected=true]{color:#15171A}
+.hint{color:var(--ink);font-weight:600;font-size:15px;margin:10px 0 0;text-align:center}
+.hint:empty{display:none}
+.tools{display:flex;justify-content:center;gap:22px;margin-top:6px}
+.tools button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:15px;padding:8px 2px}
+.waiting{color:var(--muted);padding-top:12px}
+.waiting strong{display:block;color:var(--ink);font:700 22px/1.1 var(--cond);margin-bottom:4px}
+.waiting .dark{margin-top:12px}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* arrival sheet */
+.sheet{position:fixed;inset:0;background:rgb(10 12 14/.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+.sheet .in{width:100%;max-width:520px;background:var(--board);color:var(--flap-ink);border-radius:24px;padding:24px 20px max(20px,env(safe-area-inset-bottom));animation:up .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .flaps{--gap:5px;margin:14px 0 18px}
+.sheet .flap{--w:min(46px,calc((100vw - 90px)/var(--n)))}
+.sheet h3{font:700 32px/1.05 var(--cond);margin:0;display:flex;align-items:center;gap:10px}
+.sheet p{color:#B9BDB4;margin:0 0 20px}
+.sheet .ghostbtn{width:100%;color:var(--flap-ink);text-decoration-color:#555;margin-top:8px}
+
+@media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after{animation:none}.tiles .flap{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Word <span>Ladder</span> Party</h1>
-  <p class="sub" id="status">Loading dictionary…</p>
+  <header class="top">
+    <div class="mark"><i></i>Word Ladder</div>
+    <button class="code" id="codeChip" hidden aria-label="Invite friends"></button>
+  </header>
 
   <section id="setup">
-    <div class="seg" role="group" aria-label="Where are you playing">
-      <button id="wOnline" aria-pressed="true">🌐 Online</button>
-      <button id="wLocal" aria-pressed="false">📱 Same phone</button>
+    <div class="hero">
+      <div class="flaps" id="heroA"></div>
+      <div class="flaps" id="heroB"></div>
+      <p id="status">Loading the dictionary…</p>
     </div>
 
-    <div class="card" id="onlineBox">
-      <h2>You</h2>
-      <input type="text" id="nick" maxlength="16" placeholder="Your name" aria-label="Your name">
+    <div class="block">
+      <div class="seg" role="group" aria-label="How you're playing">
+        <button id="wOnline" aria-pressed="true">Online</button>
+        <button id="wLocal" aria-pressed="false">One phone</button>
+      </div>
+    </div>
+
+    <div class="block" id="onlineBox">
+      <input class="field" type="text" id="nick" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
+      <div class="join">
+        <input class="field" type="text" id="joinCode" maxlength="8" placeholder="Friend's game code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Game code">
+        <button class="dark" id="join">Join</button>
+      </div>
       <p class="err" id="onlineErr" role="alert"></p>
-      <h2 style="margin-top:6px">Join a friend's game</h2>
-      <div class="row"><input type="text" id="joinCode" maxlength="8" placeholder="Game code" autocapitalize="characters" autocomplete="off" aria-label="Game code"><button class="ghost" id="join">Join</button></div>
-      <p class="rules">…or set up a new game below and send your friend the link.</p>
+      <div class="or">or start a new game</div>
     </div>
 
-    <div class="card" id="localBox" hidden>
+    <div class="block" id="localBox" hidden>
       <h2>Players</h2>
       <div id="players"></div>
-      <button class="ghost wide" id="addP">+ Add player</button>
+      <button class="ghostbtn" id="addP">Add a player</button>
     </div>
 
-    <div class="card">
+    <div class="block">
       <h2>Words</h2>
-      <div class="seg" role="group" aria-label="Word choice">
-        <button id="mRandom" aria-pressed="true">Random</button>
-        <button id="mCustom" aria-pressed="false">Choose my own</button>
+      <div class="seg" role="group" aria-label="Word choice" style="margin-bottom:10px">
+        <button id="mRandom" aria-pressed="true">Surprise me</button>
+        <button id="mCustom" aria-pressed="false">I'll pick</button>
       </div>
-      <div id="randomBox">
-        <label class="len">Letters <input type="range" id="len" min="3" max="15" value="4" aria-label="Word length"><b id="lenOut">4</b></label>
+      <div class="stepper" id="randomBox">
+        <button id="lenDown" aria-label="Fewer letters">−</button>
+        <output id="lenOut" aria-live="polite">4<small>letters</small></output>
+        <button id="lenUp" aria-label="More letters">+</button>
       </div>
-      <div id="customBox" class="two" hidden>
-        <input type="text" id="cStart" placeholder="Start (e.g. hand)" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Start word">
-        <input type="text" id="cEnd" placeholder="Target (e.g. foot)" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Target word">
+      <div class="two" id="customBox" hidden>
+        <input class="field" type="text" id="cStart" placeholder="Start word" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Start word">
+        <input class="field" type="text" id="cEnd" placeholder="Destination" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Destination word">
       </div>
       <p class="err" id="setupErr" role="alert"></p>
     </div>
-    <button class="primary" id="start" disabled>Create game</button>
-    <p class="rules" style="margin-top:14px">Take turns. Each move: tap a letter and swap it for another. Only <b>one</b> letter changes, the length never changes, and every step must be a real word nobody has used this round. Whoever lands on the target wins the round.</p>
+
+    <button class="go" id="start" disabled>Create game</button>
+    <p class="rules">Take turns changing one letter at a time. Every step must be a real word nobody has played this round, and the length never changes. First to reach the destination wins.</p>
   </section>
 
   <section id="game" hidden>
-    <div class="card" id="shareCard" hidden>
-      <h2>Invite friends</h2>
-      <div class="share"><code id="codeOut"></code><button class="primary" style="width:auto" id="copy">Send invite</button></div>
-      <p class="rules" id="copyNote" style="margin-top:8px">Paste it into iMessage or WhatsApp. Friends open the link, or type the code under "Join".</p>
-    </div>
-    <div class="card"><div class="goal" id="goal"></div></div>
-    <div class="scores" id="scores"></div>
-    <div class="card">
-      <p class="turnline" id="turn"></p>
-      <div id="myMove">
-        <div class="tiles" id="tiles"></div>
-        <div class="wheelwrap" id="wheelWrap" hidden><ul class="wheel" id="wheel" role="listbox" aria-label="Pick a letter" tabindex="0"></ul></div>
-        <button class="primary" id="play" disabled>Play word</button>
-        <p class="err" id="moveErr" role="alert"></p>
-        <p class="hint" id="hintOut"></p>
-        <div class="actions">
-          <button class="ghost" id="pass">Pass</button>
-          <button class="ghost" id="hint">Hint</button>
-          <button class="ghost" id="quit">Leave</button>
+    <div class="board" id="board"></div>
+    <div class="players" id="scores"></div>
+    <div class="route">
+      <div id="played"></div>
+      <div class="stop edit" id="editStop">
+        <div class="rail"><i></i></div>
+        <div class="body">
+          <div class="turn"><strong id="turnName"></strong><span id="turnSub"></span></div>
+          <div class="flaps tiles" id="tiles"></div>
+          <div class="drum" id="drum" hidden><div class="band"></div><ul class="wheel" id="wheel" role="listbox" aria-label="Pick a letter" tabindex="0"></ul></div>
+          <p class="hintline" id="tapHint">Tap a letter to change it</p>
+          <button class="go" id="play" disabled>Play</button>
+          <p class="err" id="moveErr" role="alert"></p>
+          <p class="hint" id="hintOut"></p>
+          <div class="tools">
+            <button id="hint">Hint</button>
+            <button id="pass">Pass</button>
+            <button id="quit">Leave</button>
+          </div>
         </div>
       </div>
-      <p class="wait" id="waitMsg" hidden></p>
+      <div class="stop" id="waitStop">
+        <div class="rail"><i></i></div>
+        <div class="body waiting" id="waitMsg"></div>
+      </div>
+      <div class="stop dest" id="destStop">
+        <div class="rail"><i></i></div>
+        <div class="body"><div class="flaps" id="destFlaps"></div><div class="who">Destination</div></div>
+      </div>
     </div>
-    <div class="card"><h2>The ladder</h2><ul class="ladder" id="ladder"></ul></div>
   </section>
 
-  <div class="win" id="win" hidden>
-    <div class="card">
-      <h2 id="winTitle"></h2>
-      <p id="winText" class="sub"></p>
-      <button class="primary" id="again">Next round</button>
-      <button class="ghost wide" id="toSetup" style="margin-top:8px">Leave game</button>
+  <div class="sheet" id="win" hidden>
+    <div class="in" role="dialog" aria-labelledby="winTitle">
+      <h3 id="winTitle"></h3>
+      <div class="flaps" id="winFlaps"></div>
+      <p id="winText"></p>
+      <button class="go" id="again">Play next round</button>
+      <button class="ghostbtn" id="toSetup">Leave game</button>
     </div>
   </div>
 </main>
@@ -158,16 +258,18 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 <script>
 // Public client key: safe in the page, row-level security limits it to the games table.
 const SUPABASE_URL = 'https://jbxewxzwcypyyackjxuo.supabase.co', SUPABASE_KEY = 'sb_publishable_errqneTf9-8xODn6Z7LpDQ_ClhXyPAK';
-const COLORS = ['#ff5a36','#3b82f6','#16a34a','#d946ef','#f59e0b','#0ea5e9','#e11d48','#7c3aed'];
+const COLORS = ['#D7263D','#1B6EF3','#00975F','#F28C28','#8E44AD','#00A5B5','#C2185B','#6D4C41'];
 const AZ = 'abcdefghijklmnopqrstuvwxyz';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const color = i => COLORS[i % COLORS.length];
 let DICT = new Set(), BY_LEN = {};
-let where = 'online', mode = 'random';
+let where = 'online', mode = 'random', wordLen = 4;
 let localPlayers = [{name:'Player 1'},{name:'Player 2'}];
 let g = null;            // game state: {start,target,best,chain:[{w,p}],turn,players:[{id,name,score}],winner,round}
 let gameRef = null, unsub = null, db = null, myId = 'local';
 let sel = -1, pending = null; // tapped tile index, and the word being built
+let shownChain = 0, shownTiles = '';
 
 // True when b is a, with exactly one letter swapped (same length).
 function oneSwap(a, b) {
@@ -205,20 +307,26 @@ function randomPair(n) {
   return null;
 }
 
+// Split-flap markup. `hot` = index of a letter to highlight, `flipAt` = index to animate.
+function flaps(word, {hot = -1, flipAt = -1, ghost = false, tag = 'span', attrs = () => ''} = {}) {
+  return [...word].map((c, i) => `<${tag} class="flap${i === hot ? ' hot' : ''}${i === flipAt ? ' flip' : ''}${ghost ? ' ghost' : ''}" ${attrs(i, c)}>${esc(c)}</${tag}>`).join('');
+}
+const diffAt = (a, b) => a ? [...b].findIndex((c, i) => c !== a[i]) : -1;
+
 // Picks the round's words from the setup form; returns null (and shows why) when they don't work.
 function pickWords() {
   const err = $('setupErr'); err.textContent = '';
   if (mode === 'custom') {
     const s = $('cStart').value.trim().toLowerCase(), t = $('cEnd').value.trim().toLowerCase();
     if (s.length < 3 || s.length > 15) return err.textContent = 'Words need 3 to 15 letters.', null;
-    if (s.length !== t.length) return err.textContent = 'Both words must have the same number of letters.', null;
+    if (s.length !== t.length) return err.textContent = 'Both words need the same number of letters.', null;
     if (s === t) return err.textContent = 'Pick two different words.', null;
     for (const w of [s, t]) if (!DICT.has(w)) return err.textContent = `"${w}" isn't in the dictionary.`, null;
     const {prev, dist} = bfs(s, t, 150000);
     return {start: s, target: t, best: prev.has(t) ? dist.get(t) : null};
   }
-  const n = +$('len').value, p = randomPair(n);
-  if (!p) return err.textContent = `Couldn't find two ${n}-letter words that connect. Long words rarely link up, so try a shorter length or choose your own.`, null;
+  const p = randomPair(wordLen);
+  if (!p) return err.textContent = `No ${wordLen}-letter words connect right now. Long words rarely link up, so try fewer letters or pick your own.`, null;
   return {start: p[0], target: p[1], best: p[2]};
 }
 function newRound(words, players, turn, round) {
@@ -254,17 +362,17 @@ function gameDoc(code) {
 async function save(next) {
   g = next; render();
   if (!gameRef) return;
-  try { await gameRef.set(g); } catch (e) { $('moveErr').textContent = `Couldn't save your move (${e.message || e.code}). Check your connection and try again.`; }
+  try { await gameRef.set(g); } catch (e) { $('moveErr').textContent = `Your move didn't save (${e.message || e.code}). Check your connection and play it again.`; }
 }
 
 // ---------- setup ----------
 function renderPlayers() {
   $('players').innerHTML = '';
   localPlayers.forEach((p, i) => {
-    const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = `<span class="dot" style="background:${COLORS[i % COLORS.length]}"></span><input type="text" maxlength="16" aria-label="Player ${i + 1} name"><button class="x" aria-label="Remove player ${i + 1}">×</button>`;
+    const r = document.createElement('div'); r.className = 'prow';
+    r.innerHTML = `<span class="line" style="background:${color(i)}">${i + 1}</span><input class="field" type="text" maxlength="16" aria-label="Player ${i + 1} name"><button class="x" aria-label="Remove player ${i + 1}">×</button>`;
     const inp = r.querySelector('input'); inp.value = p.name; inp.oninput = () => p.name = inp.value.trim() || `Player ${i + 1}`;
-    const x = r.querySelector('button'); x.disabled = localPlayers.length <= 2; x.onclick = () => { localPlayers.splice(i, 1); renderPlayers(); };
+    const x = r.querySelector('button'); x.hidden = localPlayers.length <= 2; x.onclick = () => { localPlayers.splice(i, 1); renderPlayers(); };
     $('players').append(r);
   });
 }
@@ -277,6 +385,11 @@ function setMode(m) {
   mode = m; $('mRandom').setAttribute('aria-pressed', m === 'random'); $('mCustom').setAttribute('aria-pressed', m === 'custom');
   $('randomBox').hidden = m !== 'random'; $('customBox').hidden = m !== 'custom'; $('setupErr').textContent = '';
 }
+function setLen(n) {
+  wordLen = Math.max(3, Math.min(15, n));
+  $('lenOut').innerHTML = `${wordLen}<small>letters</small>`;
+  $('lenDown').disabled = wordLen === 3; $('lenUp').disabled = wordLen === 15;
+}
 function nickOk() {
   const n = $('nick').value.trim();
   if (!n) { $('onlineErr').textContent = 'Type your name first.'; $('nick').focus(); return null; }
@@ -284,7 +397,7 @@ function nickOk() {
 }
 function needDb() {
   if (db) return true;
-  $('onlineErr').textContent = "Online play couldn't connect. Check your internet and reload, or play on the same phone.";
+  $('onlineErr').textContent = "Online play couldn't connect. Check your internet and reload, or play on one phone.";
   return false;
 }
 
@@ -308,7 +421,7 @@ async function joinGame(code) {
   gameRef = gameDoc(code);
   try {
     const snap = await gameRef.get();
-    if (!snap.exists) { gameRef = null; return $('onlineErr').textContent = `No game with code ${code}.`; }
+    if (!snap.exists) { gameRef = null; return $('onlineErr').textContent = `No game with code ${code}. Check it with your friend.`; }
     const data = snap.data();
     // shortcut: read-then-write, so two people joining in the same second could overwrite each other; rejoin fixes it.
     if (!data.players.some(p => p.id === myId)) await gameRef.update({players: [...data.players, {id: myId, name: nick, score: 0}]});
@@ -318,16 +431,26 @@ async function joinGame(code) {
 function listen(code) {
   if (unsub) unsub();
   location.hash = 'g-' + code;
-  $('codeOut').textContent = code; showGame();
+  $('codeChip').innerHTML = `${esc(code)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>`;
+  $('codeChip').dataset.code = code;
+  showGame();
   unsub = gameRef.onSnapshot(s => { if (s.exists) { const was = g && g.chain.length; g = s.data(); if (g.chain.length !== was) resetPick(); render(); } },
-    e => { $('moveErr').textContent = `Lost connection to the game (${e.message || e.code}). Reload to reconnect.`; });
+    e => { $('moveErr').textContent = `Lost the connection to this game (${e.message || e.code}). Reload to reconnect.`; });
 }
-function showGame() { $('setup').hidden = true; $('game').hidden = false; $('shareCard').hidden = !gameRef; resetPick(); }
+function showGame() { shownChain = 0; $('setup').hidden = true; $('game').hidden = false; $('codeChip').hidden = !gameRef; resetPick(); scrollTo(0, 0); }
 function leave() {
   if (unsub) unsub(); unsub = null; gameRef = null; g = null;
   history.replaceState(null, '', location.pathname + location.search);
-  $('win').hidden = true; $('game').hidden = true; $('setup').hidden = false;
+  $('win').hidden = true; $('game').hidden = true; $('setup').hidden = false; $('codeChip').hidden = true;
 }
+async function invite() {
+  const code = $('codeChip').dataset.code, url = `${location.origin}${location.pathname}#g-${code}`;
+  const text = `Play Word Ladder with me. Game code ${code}`;
+  if (navigator.share) { try { return await navigator.share({title: 'Word Ladder', text, url}); } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(`${text}: ${url}`); toastInvite('Invite link copied'); }
+  catch { toastInvite(url); }
+}
+function toastInvite(msg) { const w = $('waitMsg').querySelector('.note'); if (w) w.textContent = msg; else $('moveErr').textContent = msg; }
 
 // ---------- game ----------
 const last = () => g.chain.at(-1).w;
@@ -336,63 +459,90 @@ function resetPick() { sel = -1; pending = null; $('moveErr').textContent = ''; 
 
 function render() {
   if (!g) return;
-  const P = g.players, cur = P[g.turn], lw = last();
-  $('goal').innerHTML = `<span>${esc(g.start)}</span><span class="arrow">→</span><span>${esc(g.target)}</span><small>${g.best ? `Can be done in ${g.best} moves` : 'No known path, so good luck!'}</small>`;
-  $('scores').innerHTML = P.map((p, i) => `<span class="chip ${i === g.turn ? 'turn' : ''}"><span class="dot" style="background:${COLORS[i % COLORS.length]}"></span>${esc(p.name)}${p.id === myId && gameRef ? ' (you)' : ''} · ${p.score}</span>`).join('');
-  $('turn').innerHTML = `<span class="dot" style="background:${COLORS[g.turn % COLORS.length]}"></span>${myTurn() && gameRef ? 'Your turn' : esc(cur.name) + "'s turn"}`;
+  const P = g.players, cur = P[g.turn], lw = last(), n = lw.length;
+  $('game').style.setProperty('--n', n);
 
-  const lonely = gameRef && P.length < 2, mine = myTurn() && !lonely && g.winner == null;
-  $('myMove').hidden = !mine; $('waitMsg').hidden = mine;
-  $('waitMsg').textContent = lonely ? 'Waiting for a friend to join. Send them the invite above.' : `Waiting for ${cur.name} to play…`;
+  $('board').innerHTML = `<div class="r"><span class="k">From</span><div class="flaps">${flaps(g.start)}</div></div>
+    <div class="r"><span class="k">To</span><div class="flaps">${flaps(g.target)}</div></div>
+    <p class="meta">${g.best ? `Shortest route is ${g.best} moves` : 'No known route, so this one is a gamble'}</p>`;
 
+  $('scores').innerHTML = P.map((p, i) => `<span class="pl ${i === g.turn && g.winner == null ? 'now' : ''}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span>${esc(p.name)}${p.id === myId && gameRef ? ' (you)' : ''}<b>${p.score}</b></span>`).join('');
+
+  // Stops already on the route; animate the newest letter if it just arrived.
+  $('played').innerHTML = g.chain.map((s, k) => {
+    const prev = k ? g.chain[k - 1].w : null, d = diffAt(prev, s.w);
+    const isNew = k >= shownChain && shownChain > 0;
+    return `<div class="stop" style="--c:${s.p < 0 ? 'var(--ink)' : color(s.p)}"><div class="rail"><i></i></div><div class="body"><div class="flaps">${flaps(s.w, {hot: k === g.chain.length - 1 ? d : -1, flipAt: isNew ? d : -1})}</div><div class="who">${s.p < 0 ? 'Start' : esc(P[s.p]?.name ?? 'Someone')}</div></div></div>`;
+  }).join('');
+  const moved = shownChain > 0 && g.chain.length !== shownChain;
+  shownChain = g.chain.length;
+
+  const done = g.winner != null, lonely = gameRef && P.length < 2, mine = myTurn() && !lonely && !done;
+  $('editStop').hidden = !mine; $('waitStop').hidden = mine || done;
+  $('destStop').hidden = done;
+  $('editStop').style.setProperty('--c', color(g.turn));
+  $('waitStop').style.setProperty('--c', color(g.turn));
+  $('destFlaps').innerHTML = flaps(g.target, {ghost: true});
+  // Keep the newest stop and the next move in view as the route grows.
+  if (moved && !done) requestAnimationFrame(() => (mine ? $('editStop') : $('waitStop')).scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+
+  if (lonely) $('waitMsg').innerHTML = `<strong>Waiting for a friend</strong>Send the invite so someone can join this game.<br><button class="dark" onclick="invite()">Send invite</button><div class="note"></div>`;
+  else $('waitMsg').innerHTML = `<strong class="dots">${esc(cur.name)} is choosing</strong>Their move will appear here.`;
+
+  $('turnName').textContent = gameRef ? 'Your move' : `${cur.name}'s move`;
+  $('turnSub').textContent = `Step ${g.chain.length}`;
   const word = pending || lw;
-  $('tiles').style.setProperty('--n', word.length);
-  $('tiles').innerHTML = [...word].map((c, i) => `<button class="tile ${i === sel ? 'sel' : ''} ${c !== lw[i] ? 'changed' : ''}" data-i="${i}" aria-label="Letter ${i + 1}: ${c}">${esc(c)}</button>`).join('');
-  $('wheelWrap').hidden = sel < 0;
+  const flipAt = shownTiles && shownTiles.length === word.length ? diffAt(shownTiles, word) : -1;
+  $('tiles').innerHTML = flaps(word, {tag: 'button', hot: pending ? diffAt(lw, word) : -1, flipAt,
+    attrs: (i, c) => `data-i="${i}" aria-label="Letter ${i + 1}, ${c}${i === sel ? ', selected' : ''}"`});
+  if (sel >= 0) $('tiles').children[sel].classList.add('sel');
+  shownTiles = word;
+  $('drum').hidden = sel < 0;
+  $('tapHint').hidden = sel >= 0;
   $('play').disabled = !pending;
-  $('play').textContent = pending ? `Play ${pending.toUpperCase()}` : 'Tap a letter to change it';
+  $('play').textContent = pending ? `Play ${pending.toUpperCase()}` : 'Play';
 
-  $('ladder').innerHTML = g.chain.map((s, k) => {
-    const prev = k ? g.chain[k - 1].w : null;
-    const html = [...s.w].map((c, i) => prev && prev[i] !== c ? `<mark>${esc(c)}</mark>` : esc(c)).join('');
-    return `<li><span class="word">${html}</span><span class="who">${s.p < 0 ? 'start' : esc(P[s.p]?.name ?? '?')}</span></li>`;
-  }).join('') + (lw === g.target ? '' : `<li class="target"><span class="word">${esc(g.target)}</span><span class="who">target</span></li>`);
-
-  if (g.winner != null) {
-    $('winTitle').textContent = `${P[g.winner].name} wins! 🎉`;
-    $('winText').textContent = `${g.start.toUpperCase()} → ${g.target.toUpperCase()} in ${g.chain.length - 1} moves${g.best ? ` (best possible: ${g.best})` : ''}.`;
+  if (done) {
+    const w = P[g.winner];
+    $('winTitle').innerHTML = `<span class="line" style="background:${color(g.winner)}">${esc((w.name[0] || '?').toUpperCase())}</span>${esc(w.id === myId && gameRef ? 'You win' : w.name + ' wins')}`;
+    $('game').style.setProperty('--n', n);
+    $('win').style.setProperty('--n', n);
+    const moves = g.chain.length - 1, wasHidden = $('win').hidden;
+    $('winFlaps').innerHTML = flaps(g.target);
+    // Arrival moment: the destination flips to signal yellow, letter by letter.
+    [...$('winFlaps').children].forEach((f, i) => { f.classList.add('hot'); if (wasHidden) { f.classList.add('flip'); f.style.animationDelay = `${200 + i * 90}ms`; } });
+    $('winText').textContent = `Reached ${g.target.toUpperCase()} in ${moves} moves. ${!g.best ? '' : moves === g.best ? 'That was the shortest route possible.' : `The shortest route was ${g.best}.`}`;
   }
-  $('win').hidden = g.winner == null;
+  $('win').hidden = !done;
 }
 
 function pickLetter(c) {
   if (sel < 0) return;
-  const lw = last(), base = [...(pending || lw)];
-  base[sel] = c;
+  const lw = last();
   // Only one letter may differ from the last word: changing a new spot resets the old one.
-  const w = base.map((ch, i) => i === sel ? ch : lw[i]).join('');
+  const w = lw.slice(0, sel) + c + lw.slice(sel + 1);
   pending = w === lw ? null : w; $('moveErr').textContent = ''; render();
 }
 function play() {
   const w = pending, err = $('moveErr'); if (!w || !myTurn()) return;
   if (!oneSwap(last(), w)) return err.textContent = 'Change exactly one letter.';
-  if (!DICT.has(w)) return err.textContent = `${w.toUpperCase()} isn't a word in the dictionary.`;
-  if (g.chain.some(s => s.w === w)) return err.textContent = `${w.toUpperCase()} was already used this round.`;
+  if (!DICT.has(w)) return err.textContent = `${w.toUpperCase()} isn't in the dictionary. Try another letter.`;
+  if (g.chain.some(s => s.w === w)) return err.textContent = `${w.toUpperCase()} was already played this round.`;
   const next = structuredClone(g);
   next.chain.push({w, p: g.turn});
   if (w === next.target) { next.winner = g.turn; next.players[g.turn].score++; }
   else next.turn = (g.turn + 1) % g.players.length;
-  resetPick(); save(next);
+  resetPick(); shownTiles = ''; save(next);
 }
 function nextRound() {
   const n = g.target.length, p = randomPair(n);
-  if (!p) return $('winText').textContent = 'Couldn\'t find new words of that length. Leave and set up a new game.';
+  if (!p) return $('winText').textContent = 'No new words of that length connect. Leave and set up a new game.';
   const first = (g.round || 1) % g.players.length;
-  resetPick(); save(newRound({start: p[0], target: p[1], best: p[2]}, g.players, first, (g.round || 1) + 1));
+  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2]}, g.players, first, (g.round || 1) + 1));
 }
 
 // ---------- wiring ----------
-// Scroll wheel (iOS picker style): the letter that snaps into the middle band is the pick.
+// Letter drum (iOS picker style): the letter that snaps onto the yellow band is the pick.
 const wheel = $('wheel'), ROW = 44;
 wheel.innerHTML = [...AZ].map(c => `<li role="option" data-c="${c}">${c}</li>`).join('');
 let wheelTimer = 0, wheelRaf = 0;
@@ -401,7 +551,7 @@ function styleWheel() {
   const mid = wheel.scrollTop / ROW;
   [...wheel.children].forEach((li, i) => {
     const d = Math.min(Math.abs(i - mid), 3);
-    li.style.opacity = 1 - d * 0.28; li.style.transform = `scale(${1 - d * 0.12}) rotateX(${(i - mid) * 18}deg)`;
+    li.style.opacity = 1 - d * 0.25; li.style.transform = `scale(${1 - d * 0.1})`;
     li.setAttribute('aria-selected', Math.round(mid) === i);
   });
 }
@@ -409,7 +559,7 @@ function scrollWheelTo(c, smooth) { wheel.scrollTo({top: AZ.indexOf(c) * ROW, be
 wheel.addEventListener('scroll', () => {
   if (!wheelRaf) wheelRaf = requestAnimationFrame(styleWheel);
   clearTimeout(wheelTimer);
-  wheelTimer = setTimeout(() => { const c = AZ[Math.max(0, Math.min(25, Math.round(wheel.scrollTop / ROW)))]; if (sel >= 0 && (pending || last())[sel] !== c) pickLetter(c); }, 140);
+  wheelTimer = setTimeout(() => { const c = AZ[Math.max(0, Math.min(25, Math.round(wheel.scrollTop / ROW)))]; if (sel >= 0 && (pending || last())[sel] !== c) pickLetter(c); }, 120);
 }, {passive: true});
 wheel.onclick = e => { const c = e.target.dataset.c; if (c) scrollWheelTo(c, true); };
 wheel.onkeydown = e => {
@@ -418,49 +568,47 @@ wheel.onkeydown = e => {
   if (i >= 0 && i < 26) scrollWheelTo(AZ[i], true);
 };
 $('tiles').onclick = e => {
-  const i = e.target.dataset.i; if (i == null) return;
-  sel = sel === +i ? -1 : +i; render();
+  const t = e.target.closest('[data-i]'); if (!t) return;
+  const i = +t.dataset.i; sel = sel === i ? -1 : i; render();
   if (sel >= 0) scrollWheelTo((pending || last())[sel], false);
 };
 document.addEventListener('keydown', e => {
   if ($('game').hidden || sel < 0 || e.target.tagName === 'INPUT') return;
-  if (/^[a-z]$/i.test(e.key)) pickLetter(e.key.toLowerCase());
+  if (/^[a-z]$/i.test(e.key)) { pickLetter(e.key.toLowerCase()); scrollWheelTo(e.key.toLowerCase(), true); }
   else if (e.key === 'Enter') play();
 });
 $('play').onclick = play;
-$('pass').onclick = () => { if (myTurn()) { resetPick(); save({...g, turn: (g.turn + 1) % g.players.length}); } };
+$('pass').onclick = () => { if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: (g.turn + 1) % g.players.length}); } };
 $('hint').onclick = () => {
   const lw = last(), {prev} = bfs(lw, g.target, 150000, new Set(g.chain.map(s => s.w).filter(w => w !== lw)));
   const path = prev.has(g.target) ? pathTo(prev, g.target) : null;
-  $('hintOut').textContent = path ? `Try ${path[1].toUpperCase()}, then ${path.length - 2} more move${path.length === 3 ? '' : 's'}.` : 'No path from here with unused words. Maybe pass.';
+  $('hintOut').textContent = path ? `Try ${path[1].toUpperCase()}. You'd be ${path.length - 2} move${path.length === 3 ? '' : 's'} away.` : 'No route left from here with unused words. Pass to the next player.';
 };
 $('quit').onclick = leave; $('toSetup').onclick = leave; $('again').onclick = nextRound;
-$('copy').onclick = async () => {
-  const code = $('codeOut').textContent, url = `${location.origin}${location.pathname}#g-${code}`;
-  const text = `Play Word Ladder with me! Game code ${code}`;
-  if (navigator.share) { try { return await navigator.share({title: 'Word Ladder Party', text, url}); } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(`${text}: ${url}`); $('copyNote').textContent = 'Copied! Paste it into iMessage.'; }
-  catch { $('copyNote').textContent = `${text}: ${url}`; }
-};
+$('codeChip').onclick = invite;
 $('wOnline').onclick = () => setWhere('online'); $('wLocal').onclick = () => setWhere('local');
 $('mRandom').onclick = () => setMode('random'); $('mCustom').onclick = () => setMode('custom');
-$('len').oninput = () => $('lenOut').textContent = $('len').value;
+$('lenDown').onclick = () => setLen(wordLen - 1); $('lenUp').onclick = () => setLen(wordLen + 1);
 $('start').onclick = createGame;
 $('join').onclick = () => joinGame($('joinCode').value);
+$('addP').onclick = () => { localPlayers.push({name: `Player ${localPlayers.length + 1}`}); renderPlayers(); };
 $('nick').value = localStorage.getItem('wl-nick') || '';
 const hashCode = (location.hash.match(/^#g-([A-Z0-9]{3,8})$/i) || [])[1];
 if (hashCode) $('joinCode').value = hashCode.toUpperCase();
 
-renderPlayers();
+// The one orchestrated moment: the title board flips in on load.
+$('heroA').innerHTML = flaps('word'); $('heroB').innerHTML = flaps('ladder');
+document.querySelectorAll('.hero .flap').forEach((f, i) => { f.style.animationDelay = `${i * 55}ms`; f.classList.add('flip'); });
+renderPlayers(); setLen(4);
 (async () => {
   try {
     const t = await (await fetch('words.txt')).text();
     for (const w of t.split(/\s+/)) if (w) { DICT.add(w); (BY_LEN[w.length] ||= []).push(w); }
-  } catch (e) { return $('status').textContent = `Couldn't load the dictionary (${e.message}). Reload to try again.`; }
-  $('status').textContent = `${DICT.size.toLocaleString()} words in the dictionary.`;
+  } catch (e) { return $('status').textContent = `The dictionary didn't load (${e.message}). Reload to try again.`; }
+  $('status').textContent = 'Change one letter at a time. Reach the destination before your friends do.';
   $('start').disabled = false;
   myId = localStorage.getItem('wl-id') || crypto.randomUUID(); localStorage.setItem('wl-id', myId);
-  if (!window.supabase) { $('onlineErr').textContent = "Online play couldn't load. Check your internet and reload, or play on the same phone."; return; }
+  if (!window.supabase) { $('onlineErr').textContent = "Online play didn't load. Check your internet and reload, or play on one phone."; return; }
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   if (hashCode && $('nick').value) joinGame(hashCode);
 })();
