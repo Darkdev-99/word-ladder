@@ -125,6 +125,7 @@ body.playing .top{margin-bottom:10px}
 .turn strong{font:700 22px/1 var(--cond)}
 .tools{display:flex;gap:4px}
 .tools button{border:0;background:var(--ground);color:var(--ink);font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px}
+.tools button:disabled{opacity:.4;cursor:default}
 .tiles{--gap:5px;justify-content:center}
 .tiles .flap{--w:min(52px,calc((100vw - 64px)/var(--n)));border:0;padding:0;cursor:pointer;transition:transform .12s}
 .tiles .flap.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink),0 6px 10px rgb(0 0 0/.25)}
@@ -336,8 +337,10 @@ function pickWords() {
   return {start: p[0], target: p[1], best: p[2]};
 }
 function newRound(words, players, turn, round) {
-  return {...words, chain: [{w: words.start, p: -1}], turn, players, winner: null, round};
+  return {...words, chain: [{w: words.start, p: -1}], turn, players: players.map(p => ({...p, hints: 0})), winner: null, round};
 }
+const MAX_HINTS = 3; // per player, per round
+const hintsLeft = i => MAX_HINTS - (g.players[i].hints || 0);
 
 // One game = one row in the `games` table; this gives it the same get/set/update/onSnapshot shape the game uses.
 function gameDoc(code) {
@@ -495,6 +498,9 @@ function render() {
   else $('waitMsg').innerHTML = `<strong class="dots">${esc(cur.name)} is choosing</strong>Their move will appear on the route.`;
 
   $('turnName').textContent = gameRef ? 'Your move' : `${cur.name}'s move`;
+  const hl = Math.max(0, hintsLeft(g.turn));
+  $('hint').textContent = `Hint ${hl}/${MAX_HINTS}`; $('hint').disabled = hl === 0;
+  $('hint').setAttribute('aria-label', `Hint, ${hl} left`);
   const word = pending || lw;
   const flipAt = shownTiles && shownTiles.length === word.length ? diffAt(shownTiles, word) : -1;
   $('tiles').innerHTML = flaps(word, {tag: 'button', hot: pending ? diffAt(lw, word) : -1, flipAt,
@@ -624,9 +630,15 @@ document.addEventListener('keydown', e => {
 $('play').onclick = play;
 $('pass').onclick = () => { if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: (g.turn + 1) % g.players.length}); } };
 $('hint').onclick = () => {
+  if (!myTurn() || hintsLeft(g.turn) <= 0) return;
   const lw = last(), {prev} = bfs(lw, g.target, 150000, new Set(g.chain.map(s => s.w).filter(w => w !== lw)));
   const path = prev.has(g.target) ? pathTo(prev, g.target) : null;
-  $('hintOut').textContent = path ? `Try ${path[1].toUpperCase()}. You'd be ${path.length - 2} move${path.length === 3 ? '' : 's'} away.` : 'No route left from here with unused words. Pass to the next player.';
+  // A hint that finds no route doesn't use one up.
+  if (!path) return $('hintOut').textContent = 'No route left from here with unused words. Pass to the next player.';
+  const next = structuredClone(g); next.players[g.turn].hints = (next.players[g.turn].hints || 0) + 1;
+  const left = MAX_HINTS - next.players[g.turn].hints;
+  $('hintOut').textContent = `Try ${path[1].toUpperCase()}. You'd be ${path.length - 2} move${path.length === 3 ? '' : 's'} away. ${left ? `${left} hint${left === 1 ? '' : 's'} left.` : 'That was your last hint.'}`;
+  save(next);
 };
 $('quit').onclick = leave; $('toSetup').onclick = leave; $('again').onclick = nextRound;
 $('codeChip').onclick = invite;
