@@ -105,6 +105,11 @@ body.playing .top{margin-bottom:10px}
 .pane{flex:1;min-height:0;display:flex;flex-direction:column}
 .feedhead{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 8px}
 .feedhead h2{margin:0}
+.near{border:0;background:var(--panel);border-radius:999px;padding:6px 12px 6px 9px;font-weight:600;font-size:13px;display:flex;gap:5px;align-items:center;color:var(--ink)}
+.near svg{width:15px;height:15px}
+.near[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+#nearNote{margin:-2px 0 8px;font-size:13px}
+.room small b{color:var(--ink);font-weight:600}
 .live{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .live i{width:8px;height:8px;border-radius:50%;background:#00975F;animation:pulse 1.6s ease-in-out infinite;--c:#00975F}
 .feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 -4px;padding:0 4px}
@@ -203,6 +208,7 @@ body.playing .top{margin-bottom:10px}
 .sheet p{color:#B9BDB4;margin:0 0 20px}
 .sheet .ghostbtn{width:100%;color:var(--flap-ink);text-decoration-color:#555;margin-top:8px}
 
+@media (max-height:700px){.hero p{display:none}.hero{padding:14px 16px}}
 @media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after,.stop.next .rail i,.toast,.live i{animation:none}.tiles .flap{transition:none}}
 </style>
 </head>
@@ -231,7 +237,10 @@ body.playing .top{margin-bottom:10px}
     <div class="pane" id="onlineBox">
       <input class="field" type="text" id="nick" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
       <p class="err" id="onlineErr" role="alert"></p>
-      <div class="feedhead"><h2>Open rooms</h2><span class="live"><i></i>Live</span></div>
+      <div class="feedhead"><h2>Open rooms</h2><div class="tr">
+        <button class="near" id="nearBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Near me</button>
+        <span class="live"><i></i>Live</span></div></div>
+      <p class="note2" id="nearNote" hidden></p>
       <div class="feed" id="feed" aria-live="polite"></div>
     </div>
 
@@ -522,7 +531,7 @@ async function createGame() {
   const nick = nickOk(); if (!nick || !needDb()) return;
   const code = Array.from({length: 5}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random() * 31 | 0]).join('');
   gameRef = gameDoc(code);
-  g = newRound({...words, public: isPublic}, [{id: myId, name: nick, score: 0}], 0, 1);
+  g = newRound({...words, public: isPublic, ...(isPublic && myLoc ? {loc: myLoc} : {})}, [{id: myId, name: nick, score: 0}], 0, 1);
   try { await gameRef.set(g); } catch (e) { $('setupErr').textContent = `Couldn't create the game (${e.message || e.code}).`; return; }
   listen(code);
 }
@@ -579,6 +588,34 @@ async function sendLink() {
   catch { $('sendLink').textContent = url; }
 }
 
+// ---------- near me: rough location, rounded to about 1 km ----------
+const NEAR_KM = 5;
+let myLoc = null;
+const roundLoc = c => ({lat: Math.round(c.latitude * 100) / 100, lng: Math.round(c.longitude * 100) / 100});
+const validLoc = l => l && Number.isFinite(l.lat) && Number.isFinite(l.lng) && Math.abs(l.lat) <= 90 && Math.abs(l.lng) <= 180;
+function km(a, b) { // haversine distance
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+console.assert(Math.abs(km({lat: 51.5, lng: -0.12}, {lat: 48.86, lng: 2.35}) - 343) < 5 && km({lat: 6.5, lng: 3.4}, {lat: 6.5, lng: 3.4}) === 0, 'km self-check');
+const roomKm = st => myLoc && validLoc(st.loc) ? km(myLoc, st.loc) : null;
+const kmLabel = d => d < 1.5 ? 'under 1 km away' : `about ${Math.round(d)} km away`;
+function showNear(msg) {
+  $('nearBtn').setAttribute('aria-pressed', !!myLoc);
+  const t = msg || (myLoc ? 'Closest rooms first. Rooms you open share your rough area (about 1 km), never your exact spot.' : '');
+  $('nearNote').textContent = t; $('nearNote').hidden = !t;
+}
+function locate() {
+  if (!navigator.geolocation) return showNear("This browser can't share location.");
+  $('nearNote').textContent = 'Finding rooms near you…'; $('nearNote').hidden = false;
+  navigator.geolocation.getCurrentPosition(
+    pos => { myLoc = roundLoc(pos.coords); localStorage.setItem('wl-near', 'on'); showNear(); loadFeed(); },
+    e => { myLoc = null; localStorage.removeItem('wl-near'); showNear(e.code === 1 ? 'Location is off for this site. Allow it in your browser settings to see rooms near you.' : "Couldn't find your location. Try again in a moment."); loadFeed(); },
+    {enableHighAccuracy: false, timeout: 10000, maximumAge: 600000});
+}
+$('nearBtn').onclick = () => { if (myLoc) { myLoc = null; localStorage.removeItem('wl-near'); showNear(); loadFeed(); } else locate(); };
+
 // ---------- open rooms feed ----------
 const MAX_PLAYERS = 8, FRESH_MIN = 30;
 let feedTimer = 0, lastRooms = [];
@@ -587,10 +624,15 @@ async function loadFeed() {
   const since = new Date(Date.now() - FRESH_MIN * 60e3).toISOString();
   const {data, error} = await db.from('games').select('code,state,updated_at').eq('state->>public', 'true').gte('updated_at', since).order('updated_at', {ascending: false}).limit(25);
   if (error) return $('feed').innerHTML = `<p class="empty">Couldn't load open rooms (${esc(error.message)}). Pull down to reload.</p>`;
-  lastRooms = data || [];
+  lastRooms = (data || []).map(r => ({...r, km: roomKm(r.state)}));
+  // With Near me on, rooms within NEAR_KM go first, closest first; the rest keep newest-first order.
+  if (myLoc) lastRooms.sort((a, b) => {
+    const an = a.km != null && a.km <= NEAR_KM, bn = b.km != null && b.km <= NEAR_KM;
+    return an !== bn ? (an ? -1 : 1) : an ? a.km - b.km : 0;
+  });
   $('feed').innerHTML = lastRooms.length ? lastRooms.map(r => {
     const st = r.state, P = st.players || [], host = P[0] || {name: '?'}, mine = P.some(p => p.id === myId), full = !mine && P.length >= MAX_PLAYERS;
-    const playing = P.length >= 2 ? `${P.length} playing` : 'Waiting for players';
+    const playing = (r.km != null && r.km <= NEAR_KM ? `<b>${kmLabel(r.km)[0].toUpperCase() + kmLabel(r.km).slice(1)}</b>, ` : '') + (P.length >= 2 ? `${P.length} playing` : (r.km != null && r.km <= NEAR_KM ? 'waiting' : 'Waiting for players'));
     return `<button class="room" data-code="${esc(r.code)}" ${full ? 'disabled' : ''}><span class="line" style="background:${color(0)}">${esc((host.name[0] || '?').toUpperCase())}</span>
       <span><strong>${esc(host.name)}'s room</strong><small>${(st.target || '').length} letters, ${playing}${st.round > 1 ? `, round ${st.round}` : ''}</small></span>
       <em>${full ? 'Full' : mine ? 'Rejoin' : 'Join'}</em></button>`;
@@ -601,14 +643,14 @@ function watchLobby() {
     clearTimeout(feedTimer); feedTimer = setTimeout(loadFeed, 400);
     const st = p.new && p.new.state;
     // Someone just opened a public room: pop it up, wherever you are on the home screen.
-    if (p.eventType === 'INSERT' && st && st.public && st.players?.[0]?.id !== myId && !$('setup').hidden) showToast(p.new.code, st.players[0].name);
+    if (p.eventType === 'INSERT' && st && st.public && st.players?.[0]?.id !== myId && !$('setup').hidden) showToast(p.new.code, st.players[0].name, roomKm(st));
   }).subscribe();
   setInterval(loadFeed, 60e3); // drop rooms that went quiet
 }
 let toastTimer = 0;
-function showToast(code, name) {
+function showToast(code, name, d) {
   $('toastBadge').textContent = (name[0] || '?').toUpperCase(); $('toastBadge').style.background = color(0);
-  $('toastText').textContent = `${name} just opened a room`;
+  $('toastText').textContent = d != null && d <= NEAR_KM ? `${name} opened a room near you` : `${name} just opened a room`;
   $('toastJoin').dataset.code = code; $('toast').hidden = false; sfx.flutter(4);
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 9000);
 }
@@ -703,7 +745,7 @@ function nextRound() {
   const n = g.target.length, p = randomPair(n);
   if (!p) return $('winText').textContent = 'No new words of that length connect. Leave and set up a new game.';
   const first = (g.round || 1) % g.players.length;
-  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2], public: !!g.public}, g.players, first, (g.round || 1) + 1));
+  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2], public: !!g.public, ...(g.loc ? {loc: g.loc} : {})}, g.players, first, (g.round || 1) + 1));
 }
 
 // ---------- sound: synthesized split-flap clicks, no audio files ----------
@@ -826,6 +868,7 @@ renderPlayers(); setLen(4);
   if (!window.supabase) { $('onlineErr').textContent = "Online play didn't load. Check your internet and reload, or play on one phone."; return; }
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   watchLobby(); loadFeed();
+  if (localStorage.getItem('wl-near') === 'on') locate(); // already allowed before, so no new prompt
   // Arrived from a QR code or shared link: join straight away, or ask for a name first.
   if (hashCode) $('nick').value ? joinGame(hashCode) : openCode(hashCode);
 })();
