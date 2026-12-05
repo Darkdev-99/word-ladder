@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#E4E6E1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1113" media="(prefers-color-scheme: dark)">
 <title>Word Ladder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Word Ladder">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +31,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 [hidden]{display:none!important}
 
 /* top bar */
-.top{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin-bottom:18px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin-bottom:12px}
 .mark{font:700 22px/1 var(--cond);letter-spacing:.01em;display:flex;align-items:center;gap:8px}
 .mark i{width:22px;height:22px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
 .mark i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
@@ -45,24 +51,25 @@ button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-se
 @keyframes flip{0%{transform:perspective(300px) rotateX(-88deg);filter:brightness(.6)}100%{transform:none}}
 
 /* setup */
-.hero{background:var(--board);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05);border-radius:20px;padding:22px 18px 20px;margin-bottom:22px;color:var(--flap-ink)}
+.hero{background:var(--board);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05);border-radius:20px;padding:16px 16px 14px;margin-bottom:16px;color:var(--flap-ink)}
 .hero .flaps{--gap:5px;margin-bottom:6px}
-.hero .flap{--w:min(46px,calc((100vw - 90px)/6))}
-.hero p{margin:14px 0 0;color:#B9BDB4;font-size:16px;max-width:34ch}
-h2{font:700 26px/1.1 var(--cond);margin:0 0 12px}
-.block{margin-bottom:26px}
+.hero .flap{--w:min(40px,calc((100vw - 96px)/10.5))}
+.hero .sp{width:calc(var(--gap)*3)}
+.hero p{margin:10px 0 0;font-size:15px!important;color:#B9BDB4;font-size:16px;max-width:34ch}
+h2{font:700 22px/1.1 var(--cond);margin:0 0 8px}
+.block{margin-bottom:13px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:14px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;border-radius:11px;padding:11px 8px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
-.field{width:100%;padding:14px 16px;border-radius:14px;border:0;background:var(--panel);font-size:17px;box-shadow:inset 0 0 0 1.5px transparent}
+.field{width:100%;padding:13px 16px;border-radius:14px;border:0;background:var(--panel);font-size:17px;box-shadow:inset 0 0 0 1.5px transparent}
 .field:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
-.join{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.join{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
 .join .field{font:700 20px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase}
 .join .field::placeholder{font:500 17px var(--sans);letter-spacing:0;text-transform:none}
-.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:15px;margin:22px 0}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:12px 0 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
-.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:8px}
-.stepper button{width:48px;height:48px;border:0;border-radius:11px;background:var(--ground);font:600 26px/1 var(--sans)}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:6px}
+.stepper button{width:44px;height:44px;border:0;border-radius:11px;background:var(--ground);font:600 26px/1 var(--sans)}
 .stepper output{font:700 34px/1 var(--cond)}.stepper output small{font:500 16px var(--sans);color:var(--muted);margin-left:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .two .field{text-transform:lowercase}
@@ -72,7 +79,7 @@ h2{font:700 26px/1.1 var(--cond);margin:0 0 12px}
 .ghostbtn{border:0;background:transparent;font-weight:600;padding:10px 0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
 .err{color:var(--bad);font-weight:600;font-size:15px;margin:8px 0 0;min-height:0}
 .err:empty{display:none}
-.rules{color:var(--muted);font-size:15px;margin:18px 0 0;max-width:46ch}
+.rules{color:var(--muted);font-size:14px;margin:12px 0 0;max-width:46ch}
 
 /* buttons */
 .go{width:100%;border:0;border-radius:16px;padding:17px 18px;background:var(--signal);color:#15171A;font:700 21px/1 var(--cond);letter-spacing:.02em;
@@ -89,54 +96,63 @@ h2{font:700 26px/1.1 var(--cond);margin:0 0 12px}
 .pl b{font:700 18px/1 var(--cond);margin-left:2px}
 .pl.now{background:var(--ink);color:var(--ground)}
 
-/* destination board */
-.board{background:var(--board);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05);color:var(--flap-ink);border-radius:20px;padding:16px 16px 14px;margin-bottom:16px}
-.board .r{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px}
-.board .r+.r{margin-top:8px}
-.board .k{font-size:14px;color:#9EA39A}
-.board .flap{--w:min(40px,calc((100vw - 126px)/var(--n)))}
-.board .meta{margin:12px 0 0;font-size:14px;color:#9EA39A}
-
-/* the route */
-.route{position:relative}
+/* one-screen game: route scrolls inside, controls docked at the bottom */
+body.playing{height:100dvh;overflow:hidden;padding-bottom:0}
+body.playing main{height:100%;display:flex;flex-direction:column}
+body.playing .top{margin-bottom:10px}
+#game{flex:1;min-height:0;display:flex;flex-direction:column}
+.route{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-top:10px;
+  -webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px)}
+.route::-webkit-scrollbar{display:none}
 .stop{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative}
 .stop .rail{position:relative;display:flex;justify-content:center}
 .stop .rail::before{content:"";position:absolute;top:0;bottom:0;width:4px;background:var(--rule);left:12px}
-#played .stop:first-child .rail::before{top:20px}
-.stop.dest .rail::before{bottom:calc(100% - 20px)}
-.stop .rail i{position:relative;margin-top:11px;width:18px;height:18px;border-radius:50%;background:var(--ground);border:4px solid var(--c,var(--ink))}
-.stop .body{padding:4px 0 16px;min-width:0}
-.stop .who{font-size:14px;color:var(--muted);margin-top:6px}
-.stop .flap{--w:min(30px,calc((100vw - 110px)/var(--n)))}
+#played .stop:first-child .rail::before{top:16px}
+.stop.dest .rail::before{bottom:calc(100% - 16px)}
+.stop .rail i{position:relative;margin-top:8px;width:18px;height:18px;border-radius:50%;background:var(--ground);border:4px solid var(--c,var(--ink))}
+.stop .body{padding:2px 0 12px;min-width:0}
+.stop .who{font-size:13px;color:var(--muted);margin-top:4px}
+.stop .flap{--w:min(28px,calc((100vw - 100px)/var(--n)))}
 .stop .flaps{--gap:3px}
-.stop.dest .rail i{width:24px;height:24px;margin-top:8px;border-width:5px;background:var(--signal);border-color:var(--ink)}
-.stop.edit .body{background:var(--panel);border-radius:18px;padding:14px;margin-bottom:16px}
-.stop.edit .rail i{border-color:var(--c);background:var(--c)}
-.turn{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.stop.next .rail i{background:var(--c);border-color:var(--c);animation:pulse 1.6s ease-in-out infinite}
+.stop.next .who{color:var(--ink);font-weight:600;font-size:15px;margin-top:7px}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 25%,transparent)}}
+.stop.dest{position:sticky;bottom:0;background:var(--ground);padding-top:4px}
+.stop.dest .rail i{width:24px;height:24px;margin-top:6px;border-width:5px;background:var(--signal);border-color:var(--ink)}
+.stop.dest .body{padding-bottom:10px}
+.dock{flex:none;background:var(--panel);border-radius:24px 24px 0 0;margin:0 -16px;padding:14px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--rule)}
+.turn{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .turn strong{font:700 22px/1 var(--cond)}
-.turn span{font-size:14px;color:var(--muted)}
-.tiles{--gap:5px;justify-content:center;margin-bottom:4px}
-.tiles .flap{--w:min(50px,calc((100vw - 150px)/var(--n)));border:0;padding:0;cursor:pointer;transition:transform .12s}
+.tools{display:flex;gap:4px}
+.tools button{border:0;background:var(--ground);color:var(--ink);font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px}
+.tiles{--gap:5px;justify-content:center}
+.tiles .flap{--w:min(52px,calc((100vw - 64px)/var(--n)));border:0;padding:0;cursor:pointer;transition:transform .12s}
 .tiles .flap.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink),0 6px 10px rgb(0 0 0/.25)}
-.hintline{font-size:14px;color:var(--muted);text-align:center;margin:10px 0 12px}
-.drum{position:relative;width:96px;margin:8px auto 14px;border-radius:14px;background:var(--board);overflow:hidden}
-.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:88px;pointer-events:none;z-index:1}
-.drum::before{top:0;background:linear-gradient(var(--board),rgb(23 25 28/.15))}
-.drum::after{bottom:0;background:linear-gradient(rgb(23 25 28/.15),var(--board))}
-.drum .band{position:absolute;left:6px;right:6px;top:88px;height:44px;border-radius:9px;background:var(--signal);z-index:0}
-.wheel{position:relative;z-index:0;height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;list-style:none;margin:0;padding:88px 0}
+.msg{margin:10px 0;text-align:center;font-size:14px;color:var(--muted)}
+.msg .err,.msg .hint{margin:0;font-size:14px}
+.msg:not(:has(span:not(:empty),p:not(:empty))){display:none}
+.drum{margin-top:12px!important}
+.msg:has(.err:not(:empty)) #tapHint,.msg:has(.hint:not(:empty)) #tapHint{display:none}
+.hint{color:var(--ink);font-weight:600}.hint:empty{display:none}
+.drum{position:relative;width:96px;margin:0 auto 12px;border-radius:14px;background:var(--board);overflow:hidden}
+.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:44px;pointer-events:none;z-index:1}
+.drum::before{top:0;background:linear-gradient(var(--board),rgb(23 25 28/.3))}
+.drum::after{bottom:0;background:linear-gradient(rgb(23 25 28/.3),var(--board))}
+.drum .band{position:absolute;left:6px;right:6px;top:44px;height:44px;border-radius:9px;background:var(--signal);z-index:0}
+.wheel{position:relative;z-index:0;height:132px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;list-style:none;margin:0;padding:44px 0}
 .wheel::-webkit-scrollbar{display:none}
 .wheel li{height:44px;display:grid;place-items:center;scroll-snap-align:center;font:700 32px/1 var(--cond);text-transform:uppercase;color:var(--flap-ink);cursor:pointer}
 .wheel li[aria-selected=true]{color:#15171A}
-.hint{color:var(--ink);font-weight:600;font-size:15px;margin:10px 0 0;text-align:center}
-.hint:empty{display:none}
-.tools{display:flex;justify-content:center;gap:22px;margin-top:6px}
-.tools button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:15px;padding:8px 2px}
-.waiting{color:var(--muted);padding-top:12px}
+.waiting{color:var(--muted);padding:4px 0 6px}
 .waiting strong{display:block;color:var(--ink);font:700 22px/1.1 var(--cond);margin-bottom:4px}
-.waiting .dark{margin-top:12px}
+.waiting .dark{margin-top:12px;width:100%}
 .dots::after{content:"";animation:dots 1.4s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.back{border:0;background:transparent;font-weight:600;font-size:16px;padding:8px 8px 8px 0;display:flex;align-items:center;gap:4px}
+.back svg,.icon svg{width:20px;height:20px}
+.tr{display:flex;align-items:center;gap:8px}
+.icon{border:0;background:var(--panel);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.icon[aria-pressed=false]{color:var(--muted)}
 
 /* arrival sheet */
 .sheet{position:fixed;inset:0;background:rgb(10 12 14/.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
@@ -148,20 +164,23 @@ h2{font:700 26px/1.1 var(--cond);margin:0 0 12px}
 .sheet p{color:#B9BDB4;margin:0 0 20px}
 .sheet .ghostbtn{width:100%;color:var(--flap-ink);text-decoration-color:#555;margin-top:8px}
 
-@media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after{animation:none}.tiles .flap{transition:none}}
+@media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after,.stop.next .rail i{animation:none}.tiles .flap{transition:none}}
 </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <div class="mark"><i></i>Word Ladder</div>
-    <button class="code" id="codeChip" hidden aria-label="Invite friends"></button>
+    <div class="mark" id="mark"><i></i>Word Ladder</div>
+    <button class="back" id="quit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Leave</button>
+    <div class="tr">
+      <button class="code" id="codeChip" hidden aria-label="Invite friends"></button>
+      <button class="icon" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="soundWaves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    </div>
   </header>
 
   <section id="setup">
     <div class="hero">
-      <div class="flaps" id="heroA"></div>
-      <div class="flaps" id="heroB"></div>
+      <div class="flaps" id="heroA" aria-label="Word Ladder"></div>
       <p id="status">Loading the dictionary…</p>
     </div>
 
@@ -189,8 +208,7 @@ h2{font:700 26px/1.1 var(--cond);margin:0 0 12px}
     </div>
 
     <div class="block">
-      <h2>Words</h2>
-      <div class="seg" role="group" aria-label="Word choice" style="margin-bottom:10px">
+      <div class="seg" role="group" aria-label="Word choice" style="margin-bottom:8px">
         <button id="mRandom" aria-pressed="true">Surprise me</button>
         <button id="mCustom" aria-pressed="false">I'll pick</button>
       </div>
@@ -207,39 +225,27 @@ h2{font:700 26px/1.1 var(--cond);margin:0 0 12px}
     </div>
 
     <button class="go" id="start" disabled>Create game</button>
-    <p class="rules">Take turns changing one letter at a time. Every step must be a real word nobody has played this round, and the length never changes. First to reach the destination wins.</p>
   </section>
 
   <section id="game" hidden>
-    <div class="board" id="board"></div>
     <div class="players" id="scores"></div>
-    <div class="route">
+    <div class="route" id="route">
       <div id="played"></div>
-      <div class="stop edit" id="editStop">
-        <div class="rail"><i></i></div>
-        <div class="body">
-          <div class="turn"><strong id="turnName"></strong><span id="turnSub"></span></div>
-          <div class="flaps tiles" id="tiles"></div>
-          <div class="drum" id="drum" hidden><div class="band"></div><ul class="wheel" id="wheel" role="listbox" aria-label="Pick a letter" tabindex="0"></ul></div>
-          <p class="hintline" id="tapHint">Tap a letter to change it</p>
-          <button class="go" id="play" disabled>Play</button>
-          <p class="err" id="moveErr" role="alert"></p>
-          <p class="hint" id="hintOut"></p>
-          <div class="tools">
-            <button id="hint">Hint</button>
-            <button id="pass">Pass</button>
-            <button id="quit">Leave</button>
-          </div>
-        </div>
-      </div>
-      <div class="stop" id="waitStop">
-        <div class="rail"><i></i></div>
-        <div class="body waiting" id="waitMsg"></div>
-      </div>
+      <div class="stop next" id="nextStop"><div class="rail"><i></i></div><div class="body"><div class="who" id="nextLabel"></div></div></div>
       <div class="stop dest" id="destStop">
         <div class="rail"><i></i></div>
-        <div class="body"><div class="flaps" id="destFlaps"></div><div class="who">Destination</div></div>
+        <div class="body"><div class="flaps" id="destFlaps"></div><div class="who" id="destLabel">Destination</div></div>
       </div>
+    </div>
+    <div class="dock">
+      <div id="editDock">
+        <div class="turn"><strong id="turnName"></strong><div class="tools"><button id="hint">Hint</button><button id="pass">Pass</button></div></div>
+        <div class="flaps tiles" id="tiles"></div>
+        <div class="msg"><span id="tapHint">Tap a letter to change it</span><p class="err" id="moveErr" role="alert"></p><p class="hint" id="hintOut"></p></div>
+        <div class="drum" id="drum" hidden><div class="band"></div><ul class="wheel" id="wheel" role="listbox" aria-label="Pick a letter" tabindex="0"></ul></div>
+        <button class="go" id="play" disabled>Play</button>
+      </div>
+      <div class="waiting" id="waitMsg"></div>
     </div>
   </section>
 
@@ -437,11 +443,12 @@ function listen(code) {
   unsub = gameRef.onSnapshot(s => { if (s.exists) { const was = g && g.chain.length; g = s.data(); if (g.chain.length !== was) resetPick(); render(); } },
     e => { $('moveErr').textContent = `Lost the connection to this game (${e.message || e.code}). Reload to reconnect.`; });
 }
-function showGame() { shownChain = 0; $('setup').hidden = true; $('game').hidden = false; $('codeChip').hidden = !gameRef; resetPick(); scrollTo(0, 0); }
+function showGame() { shownChain = 0; document.body.classList.add('playing'); $('setup').hidden = true; $('game').hidden = false; $('codeChip').hidden = !gameRef; $('mark').hidden = true; $('quit').hidden = false; resetPick(); scrollTo(0, 0); }
 function leave() {
   if (unsub) unsub(); unsub = null; gameRef = null; g = null;
   history.replaceState(null, '', location.pathname + location.search);
   $('win').hidden = true; $('game').hidden = true; $('setup').hidden = false; $('codeChip').hidden = true;
+  document.body.classList.remove('playing'); $('mark').hidden = false; $('quit').hidden = true;
 }
 async function invite() {
   const code = $('codeChip').dataset.code, url = `${location.origin}${location.pathname}#g-${code}`;
@@ -462,10 +469,6 @@ function render() {
   const P = g.players, cur = P[g.turn], lw = last(), n = lw.length;
   $('game').style.setProperty('--n', n);
 
-  $('board').innerHTML = `<div class="r"><span class="k">From</span><div class="flaps">${flaps(g.start)}</div></div>
-    <div class="r"><span class="k">To</span><div class="flaps">${flaps(g.target)}</div></div>
-    <p class="meta">${g.best ? `Shortest route is ${g.best} moves` : 'No known route, so this one is a gamble'}</p>`;
-
   $('scores').innerHTML = P.map((p, i) => `<span class="pl ${i === g.turn && g.winner == null ? 'now' : ''}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span>${esc(p.name)}${p.id === myId && gameRef ? ' (you)' : ''}<b>${p.score}</b></span>`).join('');
 
   // Stops already on the route; animate the newest letter if it just arrived.
@@ -474,23 +477,24 @@ function render() {
     const isNew = k >= shownChain && shownChain > 0;
     return `<div class="stop" style="--c:${s.p < 0 ? 'var(--ink)' : color(s.p)}"><div class="rail"><i></i></div><div class="body"><div class="flaps">${flaps(s.w, {hot: k === g.chain.length - 1 ? d : -1, flipAt: isNew ? d : -1})}</div><div class="who">${s.p < 0 ? 'Start' : esc(P[s.p]?.name ?? 'Someone')}</div></div></div>`;
   }).join('');
-  const moved = shownChain > 0 && g.chain.length !== shownChain;
+  const moved = shownChain > 0 && g.chain.length !== shownChain, first = shownChain === 0;
   shownChain = g.chain.length;
 
   const done = g.winner != null, lonely = gameRef && P.length < 2, mine = myTurn() && !lonely && !done;
-  $('editStop').hidden = !mine; $('waitStop').hidden = mine || done;
-  $('destStop').hidden = done;
-  $('editStop').style.setProperty('--c', color(g.turn));
-  $('waitStop').style.setProperty('--c', color(g.turn));
+  $('editDock').hidden = !mine; $('waitMsg').hidden = mine || done;
+  $('nextStop').hidden = done || mine; // the dock already says it's your move
+  $('nextStop').style.setProperty('--c', color(g.turn));
+  $('nextLabel').textContent = lonely ? 'Waiting for a friend to join' : mine && gameRef ? 'Your move' : `${cur.name}'s move`;
   $('destFlaps').innerHTML = flaps(g.target, {ghost: true});
-  // Keep the newest stop and the next move in view as the route grows.
-  if (moved && !done) requestAnimationFrame(() => (mine ? $('editStop') : $('waitStop')).scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+  $('destLabel').textContent = g.best ? `Destination. Best route: ${g.best} moves` : 'Destination';
+  // The route scrolls inside its own panel; keep the newest stop in view.
+  if (moved || first) { const r = $('route'); requestAnimationFrame(() => r.scrollTo({top: r.scrollHeight, behavior: first || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); }
+  if (moved) sfx.flutter(3);
 
-  if (lonely) $('waitMsg').innerHTML = `<strong>Waiting for a friend</strong>Send the invite so someone can join this game.<br><button class="dark" onclick="invite()">Send invite</button><div class="note"></div>`;
-  else $('waitMsg').innerHTML = `<strong class="dots">${esc(cur.name)} is choosing</strong>Their move will appear here.`;
+  if (lonely) $('waitMsg').innerHTML = `<strong>Invite a friend</strong>The game starts as soon as someone joins.<button class="go" style="margin-top:12px" onclick="invite()">Send invite</button><div class="note"></div>`;
+  else $('waitMsg').innerHTML = `<strong class="dots">${esc(cur.name)} is choosing</strong>Their move will appear on the route.`;
 
   $('turnName').textContent = gameRef ? 'Your move' : `${cur.name}'s move`;
-  $('turnSub').textContent = `Step ${g.chain.length}`;
   const word = pending || lw;
   const flipAt = shownTiles && shownTiles.length === word.length ? diffAt(shownTiles, word) : -1;
   $('tiles').innerHTML = flaps(word, {tag: 'button', hot: pending ? diffAt(lw, word) : -1, flipAt,
@@ -498,7 +502,7 @@ function render() {
   if (sel >= 0) $('tiles').children[sel].classList.add('sel');
   shownTiles = word;
   $('drum').hidden = sel < 0;
-  $('tapHint').hidden = sel >= 0;
+  $('tapHint').textContent = sel >= 0 ? '' : 'Tap a letter to change it';
   $('play').disabled = !pending;
   $('play').textContent = pending ? `Play ${pending.toUpperCase()}` : 'Play';
 
@@ -511,6 +515,7 @@ function render() {
     $('winFlaps').innerHTML = flaps(g.target);
     // Arrival moment: the destination flips to signal yellow, letter by letter.
     [...$('winFlaps').children].forEach((f, i) => { f.classList.add('hot'); if (wasHidden) { f.classList.add('flip'); f.style.animationDelay = `${200 + i * 90}ms`; } });
+    if (wasHidden) { setTimeout(() => sfx.flutter(n), 200); setTimeout(sfx.chime, 250 + n * 90); }
     $('winText').textContent = `Reached ${g.target.toUpperCase()} in ${moves} moves. ${!g.best ? '' : moves === g.best ? 'That was the shortest route possible.' : `The shortest route was ${g.best}.`}`;
   }
   $('win').hidden = !done;
@@ -541,21 +546,60 @@ function nextRound() {
   shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2]}, g.players, first, (g.round || 1) + 1));
 }
 
+// ---------- sound: synthesized split-flap clicks, no audio files ----------
+const sfx = (() => {
+  let ctx = null, buf = null, on = localStorage.getItem('wl-sound') !== 'off';
+  function ac() {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    if (!ctx) ctx = new C();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // One flap: a 30 ms burst of decaying noise through a band-pass filter.
+  function click(vol = .45, freq = 2400) {
+    const a = on && ac(); if (!a) return;
+    if (!buf) { buf = a.createBuffer(1, a.sampleRate * .03 | 0, a.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4; }
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), gain = a.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4; gain.gain.value = vol;
+    src.connect(f).connect(gain).connect(a.destination); src.start();
+  }
+  function flutter(n) { for (let i = 0; i < n; i++) setTimeout(() => click(.4, 1700 + Math.random() * 1100), i * 42); }
+  function chime() {
+    const a = on && ac(); if (!a) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((hz, i) => {
+      const o = a.createOscillator(), gain = a.createGain(), t = a.currentTime + i * .09;
+      o.type = 'triangle'; o.frequency.value = hz;
+      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(.18, t + .02); gain.gain.exponentialRampToValueAtTime(.001, t + .6);
+      o.connect(gain).connect(a.destination); o.start(t); o.stop(t + .65);
+    });
+  }
+  function tick() { click(.22, 3400); if (navigator.vibrate) navigator.vibrate(4); }
+  function toggle() { on = !on; localStorage.setItem('wl-sound', on ? 'on' : 'off'); if (on) click(); return on; }
+  // Browsers only start audio after a tap, so wake it on the first one.
+  addEventListener('pointerdown', () => { if (on) ac(); }, {once: true});
+  return {click, flutter, chime, tick, toggle, get on() { return on; }};
+})();
+function showSound() { $('sound').setAttribute('aria-pressed', sfx.on); $('sound').setAttribute('aria-label', sfx.on ? 'Sound on' : 'Sound off'); $('soundWaves').style.display = sfx.on ? '' : 'none'; }
+$('sound').onclick = () => { sfx.toggle(); showSound(); };
+showSound();
+
 // ---------- wiring ----------
 // Letter drum (iOS picker style): the letter that snaps onto the yellow band is the pick.
 const wheel = $('wheel'), ROW = 44;
 wheel.innerHTML = [...AZ].map(c => `<li role="option" data-c="${c}">${c}</li>`).join('');
-let wheelTimer = 0, wheelRaf = 0;
+let wheelTimer = 0, wheelRaf = 0, wheelIdx = -1;
 function styleWheel() {
   wheelRaf = 0;
-  const mid = wheel.scrollTop / ROW;
+  const mid = wheel.scrollTop / ROW, idx = Math.round(mid);
+  if (wheelIdx >= 0 && idx !== wheelIdx && !$('drum').hidden) sfx.tick();
+  wheelIdx = idx;
   [...wheel.children].forEach((li, i) => {
     const d = Math.min(Math.abs(i - mid), 3);
     li.style.opacity = 1 - d * 0.25; li.style.transform = `scale(${1 - d * 0.1})`;
     li.setAttribute('aria-selected', Math.round(mid) === i);
   });
 }
-function scrollWheelTo(c, smooth) { wheel.scrollTo({top: AZ.indexOf(c) * ROW, behavior: smooth ? 'smooth' : 'instant'}); styleWheel(); }
+function scrollWheelTo(c, smooth) { if (!smooth) wheelIdx = -1; wheel.scrollTo({top: AZ.indexOf(c) * ROW, behavior: smooth ? 'smooth' : 'instant'}); styleWheel(); }
 wheel.addEventListener('scroll', () => {
   if (!wheelRaf) wheelRaf = requestAnimationFrame(styleWheel);
   clearTimeout(wheelTimer);
@@ -569,7 +613,7 @@ wheel.onkeydown = e => {
 };
 $('tiles').onclick = e => {
   const t = e.target.closest('[data-i]'); if (!t) return;
-  const i = +t.dataset.i; sel = sel === i ? -1 : i; render();
+  const i = +t.dataset.i; sel = sel === i ? -1 : i; sfx.click(.3, 2000); render();
   if (sel >= 0) scrollWheelTo((pending || last())[sel], false);
 };
 document.addEventListener('keydown', e => {
@@ -597,7 +641,7 @@ const hashCode = (location.hash.match(/^#g-([A-Z0-9]{3,8})$/i) || [])[1];
 if (hashCode) $('joinCode').value = hashCode.toUpperCase();
 
 // The one orchestrated moment: the title board flips in on load.
-$('heroA').innerHTML = flaps('word'); $('heroB').innerHTML = flaps('ladder');
+$('heroA').innerHTML = flaps('word') + '<span class="sp"></span>' + flaps('ladder');
 document.querySelectorAll('.hero .flap').forEach((f, i) => { f.style.animationDelay = `${i * 55}ms`; f.classList.add('flip'); });
 renderPlayers(); setLen(4);
 (async () => {
@@ -605,7 +649,7 @@ renderPlayers(); setLen(4);
     const t = await (await fetch('words.txt')).text();
     for (const w of t.split(/\s+/)) if (w) { DICT.add(w); (BY_LEN[w.length] ||= []).push(w); }
   } catch (e) { return $('status').textContent = `The dictionary didn't load (${e.message}). Reload to try again.`; }
-  $('status').textContent = 'Change one letter at a time. Reach the destination before your friends do.';
+  $('status').textContent = 'Change one letter per turn. Every step must be a real word. First to reach the destination wins.';
   $('start').disabled = false;
   myId = localStorage.getItem('wl-id') || crypto.randomUUID(); localStorage.setItem('wl-id', myId);
   if (!window.supabase) { $('onlineErr').textContent = "Online play didn't load. Check your internet and reload, or play on one phone."; return; }
