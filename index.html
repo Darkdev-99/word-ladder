@@ -515,12 +515,19 @@ function levelSpec(L) {
 }
 console.assert(levelSpec(1).len === 3 && levelSpec(4).len === 4 && levelSpec(11).len === 5 && levelSpec(40).slack === 0 && levelSpec(10).d > levelSpec(4).d, 'levelSpec self-check');
 // A start/target pair exactly d moves apart, or the closest found (within 2).
+// Start and destination come from everyday words (common.txt); the steps between can be any dictionary word.
+let COMMON = new Set();
 function pairAt(n, d) {
-  const pool = BY_LEN[n] || []; let best = null;
+  for (const everyday of [true, false]) { const p = pairTry(n, d, everyday); if (p) return p; }
+  return null;
+}
+function pairTry(n, d, everyday) {
+  const easy = (BY_LEN[n] || []).filter(w => COMMON.has(w));
+  const pool = everyday && easy.length >= 20 ? easy : BY_LEN[n] || []; let best = null;
   for (let t = 0; t < 60 && pool.length; t++) {
     const start = pool[Math.random() * pool.length | 0], ds = [...bfs(start, null, 20000).dist];
     for (const gap of [0, 1, -1, 2, -2]) {
-      const c = ds.filter(([, x]) => x === d + gap && x >= 2);
+      const c = ds.filter(([w, x]) => x === d + gap && x >= 2 && (!everyday || COMMON.has(w)));
       if (!c.length) continue;
       const [tw, td] = c[Math.random() * c.length | 0];
       if (!gap) return [start, tw, td];
@@ -1311,6 +1318,7 @@ $('installOk').onclick = () => { $('installTip').hidden = true; localStorage.set
     const t = await (await fetch('words.txt')).text();
     for (const w of t.split(/\s+/)) if (w) { DICT.add(w); (BY_LEN[w.length] ||= []).push(w); }
   } catch (e) { return $('status').textContent = `The dictionary didn't load (${e.message}). Reload to try again.`; }
+  fetch('common.txt').then(r => r.text()).then(t => COMMON = new Set(t.split(/\s+/).filter(Boolean))).catch(() => {}); // optional: without it, solo uses any words
   $('status').textContent = 'Change one letter per turn. Put a destination letter in place to hold it; if someone changes it, you lose it.';
   $('start').disabled = false;
   localStorage.removeItem('wl-id'); localStorage.removeItem('wl-nick'); // from before accounts
