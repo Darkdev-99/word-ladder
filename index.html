@@ -131,6 +131,10 @@ body.playing .top{margin-bottom:10px}
 .room em{font-style:normal;font-weight:700;font-size:14px;background:var(--signal);color:#15171A;padding:7px 14px;border-radius:999px}
 .room:disabled em{background:var(--ground);color:var(--muted)}
 .empty{color:var(--muted);font-size:15px;padding:18px 4px;line-height:1.5}
+div.empty{text-align:center;padding:22px 12px}
+div.empty .flaps{justify-content:center;margin-bottom:12px}div.empty .flap{--w:34px}
+div.empty strong{display:block;color:var(--ink);font:700 22px/1.1 var(--cond);margin-bottom:4px}
+div.empty .soft{display:block;margin:14px auto 0;padding:12px 18px}
 .cta{flex:none;display:grid;gap:8px;padding-top:12px}
 .soft{border:0;border-radius:16px;padding:15px;background:var(--panel);font-weight:600}
 .sheet.light .in{background:var(--ground);color:var(--ink)}
@@ -155,7 +159,7 @@ body.playing .top{margin-bottom:10px}
 .toast button{border:0;background:var(--signal);color:#15171A;font-weight:700;border-radius:999px;padding:9px 16px}
 @keyframes drop{from{transform:translateY(-30px);opacity:0}}
 #game{flex:1;min-height:0;display:flex;flex-direction:column}
-.route{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-top:10px;
+.route{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;overscroll-behavior:contain;scrollbar-width:none;padding-top:10px;
   -webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px)}
 .route::-webkit-scrollbar{display:none}
 .stop{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative}
@@ -168,6 +172,10 @@ body.playing .top{margin-bottom:10px}
 .stop .who{font-size:13px;color:var(--muted);margin-top:4px}
 .stop .flap{--w:min(28px,calc((100vw - 100px)/var(--n)))}
 .stop .flaps{--gap:3px}
+/* Short routes sit just above the controls instead of leaving a gap; the destination reads as the goal board. */
+#played{margin-top:auto}
+.stop.dest .flap{--w:min(40px,calc((100vw - 100px)/var(--n)))}
+.stop.dest .flaps{--gap:4px}
 .wordbtn{border:0;background:none;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;display:flex}
 .stop.last .wordbtn{padding:4px;margin:-4px 0 0 -4px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 0 2px var(--c)}
 .stop.last .who{color:var(--ink);font-weight:600}
@@ -188,6 +196,8 @@ body.playing .top{margin-bottom:10px}
 .tools{display:flex;gap:4px}
 .tools button{border:0;background:var(--ground);color:var(--ink);font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px}
 .tools button:disabled{opacity:.4;cursor:default}
+.tools #pass{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--muted);margin-left:6px}
+.tools #pass.arm{background:var(--bad);box-shadow:none;color:#fff}
 .tiles{--gap:5px;justify-content:center}
 .tiles .flap{--w:min(52px,calc((100vw - 64px)/var(--n)));border:0;padding:0;cursor:pointer;transition:transform .12s}
 .tiles .flap.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink),0 6px 10px rgb(0 0 0/.25)}
@@ -225,6 +235,14 @@ body.playing .top{margin-bottom:10px}
 .sheet .flap{--w:min(46px,calc((100vw - 90px)/var(--n)))}
 .sheet h3{font:700 32px/1.05 var(--cond);margin:0;display:flex;align-items:center;gap:10px}
 .sheet p{color:#B9BDB4;margin:0 0 20px}
+.bar{display:grid;grid-template-columns:auto minmax(0,5em) 1fr auto;gap:10px;align-items:center;margin-bottom:8px}
+.bar .line{width:22px;height:22px;font-size:12px}
+.bar .bn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .bt{height:10px;border-radius:5px;background:#2A2E32;overflow:hidden}
+.bar .bt i{display:block;height:100%;width:calc(var(--f) * 100%);background:var(--c);border-radius:5px;transform-origin:left;animation:grow .6s .4s cubic-bezier(.2,.8,.3,1) backwards}
+.bar b{font:700 20px/1 var(--cond);min-width:2ch;text-align:right}
+@keyframes grow{from{transform:scaleX(0)}}
+#winBars{margin:-6px 0 18px}
 .sheet .ghostbtn{width:100%;color:var(--flap-ink);text-decoration-color:#555;margin-top:8px}
 
 /* accounts, invites, timer */
@@ -255,11 +273,26 @@ body.playing .top{margin-bottom:10px}
 #soloMap .stop.done .rail i{background:var(--ink)}
 #soloMap .stop.future{opacity:.5}
 #soloMap .stop.next strong{font-size:28px}
+#soloMap button.stop{width:100%;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px!important}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border-radius:999px;padding:3px 8px 3px 6px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.chip svg{width:13px;height:13px}
+.chip svg{color:var(--muted)}
+.stop.future .chip{background:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
+.stars{display:inline-flex;gap:2px}
+.star{width:18px;height:18px;fill:var(--rule)}
+.star.on{fill:var(--signal);stroke:var(--signal-deep);stroke-width:1}
+.replay{font-size:13px;color:var(--muted);margin-left:8px;align-self:center}
+#winStars{display:flex;gap:8px;margin:-6px 0 14px}
+#winStars .star{width:34px;height:34px;fill:#3A3F44}
 .pl.low .sc b{color:var(--bad)}
+.line.ico{color:var(--ink);box-shadow:none}.pl.now .line.ico{color:#15171A}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.2)}100%{transform:none}}
+#winStars .star.on{animation:pop .4s cubic-bezier(.3,.7,.4,1.4) backwards}
 .linkbtn{border:0;background:none;padding:6px 0 0;font-weight:600;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
 
 @media (max-height:700px){.hero p{display:none}.hero{padding:14px 16px}}
-@media (prefers-reduced-motion:reduce){.flip,.sheet .in,.dots::after,.stop.next .rail i,.toast,.live i{animation:none}.tiles .flap{transition:none}}
+@media (prefers-reduced-motion:reduce){.flip,.bar .bt i,.sheet .in,#winStars .star.on,.dots::after,.stop.next .rail i,.toast,.live i{animation:none}.tiles .flap{transition:none}}
 </style>
 </head>
 <body>
@@ -294,17 +327,19 @@ body.playing .top{margin-bottom:10px}
     <div class="pane" id="onlineBox">
       <p class="err" id="onlineErr" role="alert"></p>
       <div class="feed" id="authBox" hidden>
-        <p class="note2" id="authNote" style="margin:0 0 10px">Sign in to play online. One phone works without an account.</p>
-        <button class="soft wide gbtn" id="gSign" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>Continue with Google</button>
-        <form id="emailForm" class="authf">
+        <p class="note2" id="authNote" style="margin:0 0 12px">Sign in to play online. One phone and Solo work without an account.</p>
+        <button class="go" id="guestBtn">Play as a guest</button>
+        <p class="note2" style="margin:8px 0 0">A username for 24 hours. Nothing is saved on this phone.</p>
+        <div class="or" style="margin:16px 0 12px">or keep your username</div>
+        <button class="soft wide gbtn" style="margin-bottom:8px" id="gSign" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>Continue with Google</button>
+        <button class="dark wide" id="emailBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Sign in with email</button>
+        <form id="emailForm" class="authf" hidden>
           <input class="field" type="email" id="email" placeholder="Email" autocomplete="email" autocapitalize="off" aria-label="Email">
           <input class="field" type="password" id="pw" placeholder="Password, 6 or more characters" autocomplete="current-password" aria-label="Password">
           <div class="pair"><button class="dark" type="submit" id="signIn">Sign in</button><button class="soft" type="button" id="signUp">Create account</button></div>
         </form>
         <p class="err" id="authErr" role="alert"></p>
-        <div class="or">or</div>
-        <button class="soft wide" id="guestBtn" style="margin-top:12px">Play as a guest</button>
-        <p class="note2">Guests get a username for 24 hours. Nothing is saved on this phone.</p>
+        <p class="note2">Accounts keep your username and can get an alert when it's your move.</p>
       </div>
       <div class="feed" id="nameBox" hidden>
         <h2 id="nameTitle">Pick a username</h2>
@@ -359,7 +394,9 @@ body.playing .top{margin-bottom:10px}
     <div class="in" role="dialog" aria-labelledby="winTitle">
       <h3 id="winTitle"></h3>
       <div class="flaps" id="winFlaps"></div>
+      <div id="winStars" hidden></div>
       <p id="winText"></p>
+      <div id="winBars"></div>
       <button class="go" id="again">Play next round</button>
       <button class="ghostbtn" id="toSetup">Leave game</button>
     </div>
@@ -542,13 +579,31 @@ function pairTry(n, d, everyday) {
   }
   return best && best.p;
 }
+// Small line icons shared by the solo map and scoreboard.
+const ico = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  letters: ico('<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/>'),
+  moves: ico('<path d="M5 19V5M5 19h14M9 15l3-3 3 2 4-5"/>'),
+  spare: ico('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+  hints: ico('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/>'),
+  flag: ico('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>')
+};
+const star = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></svg>`;
+const stars = k => [1, 2, 3].map(i => star(i <= k)).join('');
+// Stars per solo level: 3 for matching the best route, 2 within two extra moves, 1 for any finish. Best result kept.
+const soloStars = () => { try { return JSON.parse(localStorage.getItem('wl-stars')) || {}; } catch { return {}; } };
+const starsFor = (moves, best) => moves <= best ? 3 : moves <= best + 2 ? 2 : 1;
+console.assert(starsFor(4, 4) === 3 && starsFor(6, 4) === 2 && starsFor(7, 4) === 1, 'starsFor self-check');
 const soloLevel = () => Math.max(1, +localStorage.getItem('wl-solo') || 1);
 function renderSolo() {
   const L = soloLevel(), from = Math.max(1, L - 2);
   $('soloMap').innerHTML = Array.from({length: 7}, (_, k) => from + k).map(l => {
     const s = levelSpec(l), state = l < L ? 'done' : l === L ? 'next' : 'future';
-    const info = l < L ? 'Cleared' : `${s.len} letters, around ${s.d} moves, ${s.slack ? `${s.slack} spare` : 'no spare moves'}, ${s.hints || 'no'} hint${s.hints === 1 ? '' : 's'}`;
-    return `<div class="stop ${state}" style="--c:${state === 'next' ? 'var(--signal)' : 'var(--ink)'}"><div class="rail"><i></i></div><div class="body"><strong>Level ${l}</strong><div class="who">${info}</div></div></div>`;
+    const st = soloStars()[l] || 0;
+    const info = l < L ? `<span class="stars" aria-label="${st} of 3 stars">${stars(st)}</span><span class="replay">${st < 3 ? 'Replay for more stars' : 'Replay'}</span>`
+      : `<span class="chip">${ICON.letters}${s.len} letters</span><span class="chip">${ICON.moves}${s.d} moves</span><span class="chip">${ICON.spare}${s.slack ? `+${s.slack} spare` : 'no spare'}</span><span class="chip">${ICON.hints}${s.hints || 'no'} hint${s.hints === 1 ? '' : 's'}</span>`;
+    const tag = l <= L ? `button class="stop ${state}" data-level="${l}"` : `div class="stop ${state}"`;
+    return `<${tag} style="--c:${state === 'next' ? 'var(--signal)' : 'var(--ink)'}"><div class="rail"><i></i></div><div class="body"><strong>Level ${l}</strong><div class="who chips">${info}</div></div></${tag.split(' ')[0]}>`;
   }).join('');
   if (where === 'solo') $('start').textContent = `Play level ${L}`;
 }
@@ -717,7 +772,7 @@ function showWho() {
   $('start').hidden = on && !me;
   $('meChip').hidden = !me || inGame;
   if (me) $('meChip').textContent = '@' + me.name;
-  $('authNote').textContent = pendingJoin ? 'Sign in or play as a guest to join your friend\'s game.' : 'Sign in to play online. One phone works without an account.';
+  $('authNote').textContent = pendingJoin ? 'Sign in or play as a guest to join your friend\'s game.' : 'Sign in to play online. One phone and Solo work without an account.';
 }
 function askName(kind, suggest = '') {
   naming = kind; $('nameErr').textContent = '';
@@ -989,7 +1044,7 @@ async function loadFeed() {
     return `<button class="room" data-code="${esc(r.code)}" ${full ? 'disabled' : ''}><span class="line" style="background:${color(0)}">${esc((host.name[0] || '?').toUpperCase())}</span>
       <span><strong>${esc(host.name)}'s room</strong><small>${(st.target || '').length} letters, ${playing}${st.round > 1 ? `, round ${st.round}` : ''}</small></span>
       <em>${gone ? 'Left' : full ? 'Full' : mine ? 'Rejoin' : 'Join'}</em></button>`;
-  }).join('') : '<p class="empty">No open rooms right now. Create one and it shows up here for everyone.</p>';
+  }).join('') : `<div class="empty"><div class="flaps">${flaps('open', {ghost: true})}</div><strong>No open rooms yet</strong>Create one below and it shows up here for everyone online.<button class="soft" onclick="setWhere('solo')">Play solo while you wait</button></div>`;
 }
 function watchLobby() {
   db.channel('lobby').on('postgres_changes', {event: '*', schema: 'public', table: 'games'}, p => {
@@ -1026,10 +1081,10 @@ function render() {
   $('scores').style.setProperty('--cols', g.solo ? 3 : Math.min(Math.max(P.length, 2), 4));
   // Solo: level, moves left before the level fails, and hints left.
   const movesLeft = g.solo ? g.solo.max - (g.chain.length - 1) : 0;
-  const card = (badge, bg, label, big, small, cls = '') => `<div class="pl ${cls}"><span class="line" style="background:${bg};color:#15171A">${badge}</span><span class="nm">${label}</span><span class="sc"><b>${big}</b><i>${small}</i></span></div>`;
-  if (g.solo) $('scores').innerHTML = card('L', 'var(--signal)', 'Level', g.solo.level, `${n} letters`, 'now')
-    + card('M', '#ECEDE8', 'Moves left', Math.max(0, movesLeft), `best ${g.best}`, movesLeft <= 1 && !doneR ? 'low' : '')
-    + card('H', '#ECEDE8', 'Hints', Math.max(0, hintsLeft(0)), `of ${maxHints()}`);
+  const card = (badge, bg, label, big, small, cls = '') => `<div class="pl ${cls}"><span class="line ico" style="background:${bg}">${badge}</span><span class="nm">${label}</span><span class="sc"><b>${big}</b><i>${small}</i></span></div>`;
+  if (g.solo) $('scores').innerHTML = card(ICON.flag, 'var(--signal)', 'Level', g.solo.level, `${n} letters`, 'now')
+    + card(ICON.moves, 'var(--ground)', 'Moves left', Math.max(0, movesLeft), `best ${g.best}`, movesLeft <= 1 && !doneR ? 'low' : '')
+    + card(ICON.hints, 'var(--ground)', 'Hints', Math.max(0, hintsLeft(0)), `of ${maxHints()}`);
   else $('scores').innerHTML = P.map((p, i) => {
     const nm = p.id === myId && gameRef ? 'You' : p.name;
     const tag = p.out ? '<i>Left</i>' : doneR ? '' : `<i>+${live[i]}</i>`;
@@ -1102,10 +1157,13 @@ function render() {
     if (wasHidden) { setTimeout(() => sfx.flutter(n), 200); if (!g.lost) setTimeout(sfx.chime, 250 + n * 90); }
     $('winFlaps').innerHTML = flaps(g.target, {own: holdersAt(g.chain, g.target).map(p => p >= 0 ? color(p) : null)});
     [...$('winFlaps').children].forEach((f, i) => { if (!f.classList.contains('own')) f.classList.add('hot'); if (wasHidden) { f.classList.add('flip'); f.style.animationDelay = `${200 + i * 90}ms`; } });
-    const heldTxt = `Letters held: ${P.filter(p => !p.out).map(p => `${p.name} ${pts[P.indexOf(p)]}`).join(', ')}.`;
-    $('winText').textContent = g.how === 'last' ? `Everyone else left, so ${P[g.winner].name} is the last one standing. ${heldTxt}` : `${P[g.winner].name} reached ${g.target.toUpperCase()} in ${moves} moves. ${heldTxt}`;
+    $('winText').textContent = g.how === 'last' ? `Everyone else left, so ${P[g.winner].name} is the last one standing.` : `${P[g.winner].name} reached ${g.target.toUpperCase()} in ${moves} moves.`;
+    // One bar per player: destination letters they held at the end, which is what they scored this round.
+    $('winBars').innerHTML = P.map((p, i) => p.out ? '' : `<div class="bar" style="--c:${color(i)};--f:${pts[i] / n}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span><span class="bn">${esc(p.id === myId && gameRef ? 'You' : p.name)}</span><span class="bt"><i></i></span><b>+${pts[i]}</b></div>`).join('');
+    $('winBars').hidden = !!g.solo;
     $('again').hidden = !!meOut;
     $('again').textContent = 'Play next round'; $('toSetup').textContent = 'Leave game';
+    $('winStars').hidden = !(g.solo && !g.lost && g.stars);
     if (g.solo) {
       const L = g.solo.level;
       $('winTitle').textContent = g.lost ? 'Out of moves' : `Level ${L} cleared`;
@@ -1113,6 +1171,10 @@ function render() {
         : moves <= g.best ? `Perfect. You matched the best route of ${g.best} moves.` : `You took ${moves} moves. The best route was ${g.best}.`;
       $('again').textContent = g.lost ? `Try level ${L} again` : `Play level ${L + 1}`;
       $('toSetup').textContent = 'Back to levels';
+      if (!g.lost && g.stars && wasHidden) {
+        $('winStars').innerHTML = stars(g.stars); $('winStars').setAttribute('aria-label', `${g.stars} of 3 stars`);
+        [...$('winStars').querySelectorAll('.star.on')].forEach((x, i) => x.style.animationDelay = `${500 + n * 90 + i * 160}ms`);
+      }
       if (g.lost) [...$('winFlaps').children].forEach(f => { f.classList.remove('hot', 'own'); f.classList.add('ghost'); });
     }
   }
@@ -1135,7 +1197,11 @@ function play() {
   next.chain.push({w, p: g.turn});
   if (w === next.target) {
     next.winner = g.turn; next.lastPts = letterPoints(next); next.players.forEach((p, i) => p.score += next.lastPts[i]);
-    if (g.solo) localStorage.setItem('wl-solo', Math.max(soloLevel(), g.solo.level + 1));
+    if (g.solo) {
+      localStorage.setItem('wl-solo', Math.max(soloLevel(), g.solo.level + 1));
+      const all = soloStars(), k = starsFor(next.chain.length - 1, g.best);
+      next.stars = k; all[g.solo.level] = Math.max(all[g.solo.level] || 0, k); localStorage.setItem('wl-stars', JSON.stringify(all));
+    }
   }
   else if (g.solo && next.chain.length - 1 >= g.solo.max) { next.winner = 0; next.lost = true; next.route = pathTo(bfs(g.start, g.target, 150000).prev, g.target); }
   else { next.turn = nextTurn(g, g.turn); next.turnAt = Date.now(); }
@@ -1250,7 +1316,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') play();
 });
 $('play').onclick = play;
-$('pass').onclick = () => { if (g.solo) { resetPick(); shownTiles = ''; shownChain = 0; return save({...g, chain: [g.chain[0]]}); } if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: nextTurn(g, g.turn), turnAt: Date.now()}); } };
+let passArm = 0;
+$('pass').onclick = () => { if (g.solo) {
+  // Restart throws away your moves, so it takes a second tap.
+  if (!passArm) { $('pass').classList.add('arm'); $('pass').textContent = 'Tap to restart'; passArm = setTimeout(() => { passArm = 0; $('pass').classList.remove('arm'); render(); }, 2500); return; }
+  clearTimeout(passArm); passArm = 0; $('pass').classList.remove('arm'); resetPick(); shownTiles = ''; shownChain = 0; return save({...g, chain: [g.chain[0]]}); } if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: nextTurn(g, g.turn), turnAt: Date.now()}); } };
 $('hint').onclick = () => {
   if (!myTurn() || hintsLeft(g.turn) <= 0) return;
   const lw = last(), {prev} = bfs(lw, g.target, 150000, new Set(g.chain.map(s => s.w).filter(w => w !== lw)));
@@ -1268,6 +1338,7 @@ $('inviteBtn').onclick = openInvite; $('sendLink').onclick = sendLink; $('invFor
 $('meChip').onclick = openAcct; $('signOut').onclick = signOut; $('alertBtn').onclick = enableAlerts;
 $('emailForm').onsubmit = e => { e.preventDefault(); emailAuth(false); }; $('signUp').onclick = () => emailAuth(true);
 $('gSign').onclick = googleAuth;
+$('emailBtn').onclick = () => { $('emailBtn').hidden = true; $('emailForm').hidden = false; $('email').focus(); };
 $('guestBtn').onclick = () => askName('guest', 'guest_' + String(Math.random() * 1e4 | 0).padStart(4, '0'));
 $('saveName').onclick = saveName; $('uname').onkeydown = e => { if (e.key === 'Enter') saveName(); };
 $('nameBack').onclick = async () => { if (naming === 'account') { profFor = ''; await db.auth.signOut(); } naming = null; showWho(); };
@@ -1304,6 +1375,7 @@ $('feed').onclick = e => { const r = e.target.closest('.room'); if (r && !r.disa
 $('toastJoin').onclick = () => { $('toast').hidden = true; joinGame($('toastJoin').dataset.code); };
 $('vOpen').onclick = () => setVis(true); $('vPrivate').onclick = () => setVis(false);
 $('wOnline').onclick = () => { setWhere('online'); loadFeed(); }; $('wLocal').onclick = () => setWhere('local'); $('wSolo').onclick = () => setWhere('solo');
+$('soloMap').onclick = e => { const b = e.target.closest('[data-level]'); if (b) startSolo(+b.dataset.level); };
 $('mRandom').onclick = () => setMode('random'); $('mCustom').onclick = () => setMode('custom');
 $('lenDown').onclick = () => setLen(wordLen - 1); $('lenUp').onclick = () => setLen(wordLen + 1);
 $('start').onclick = openNew; $('create').onclick = createGame;
