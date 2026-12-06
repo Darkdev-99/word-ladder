@@ -496,12 +496,17 @@ function bfs(from, stopAt, cap, skip = new Set()) {
   return {prev, dist};
 }
 function pathTo(prev, to) { const p = []; for (let w = to; w != null; w = prev.get(w)) p.unshift(w); return p; }
+// Everyday start and destination words first (common.txt); any dictionary words if none link up.
 function randomPair(n) {
-  const pool = BY_LEN[n] || [];
-  for (let tries = 0; tries < 80 && pool.length; tries++) {
-    const start = pool[Math.random() * pool.length | 0];
-    const far = [...bfs(start, null, 20000).dist].filter(([, d]) => d >= 3 && d <= 8).sort((a, b) => b[1] - a[1]);
-    if (far.length) { const [t, d] = far[Math.random() * Math.min(far.length, 15) | 0]; return [start, t, d]; }
+  for (const everyday of [true, false]) {
+    const easy = everyday ? (BY_LEN[n] || []).filter(w => COMMON.has(w)) : [];
+    if (everyday && easy.length < 20) continue;
+    const pool = everyday ? easy : BY_LEN[n] || [];
+    for (let tries = 0; tries < 80 && pool.length; tries++) {
+      const start = pool[Math.random() * pool.length | 0];
+      const far = [...bfs(start, null, 20000).dist].filter(([w, d]) => d >= 3 && d <= 8 && (!everyday || COMMON.has(w))).sort((a, b) => b[1] - a[1]);
+      if (far.length) { const [t, d] = far[Math.random() * Math.min(far.length, 15) | 0]; return [start, t, d]; }
+    }
   }
   return null;
 }
