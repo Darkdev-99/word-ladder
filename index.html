@@ -197,6 +197,10 @@ div.empty .soft{display:block;margin:14px auto 0;padding:12px 18px}
 .tools button{border:0;background:var(--ground);color:var(--ink);font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px}
 .tools button:disabled{opacity:.4;cursor:default}
 .tools #pass{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--muted);margin-left:6px}
+.lvl{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.lvl .chip.now{background:var(--signal);color:#15171A}
+.chip.low{background:var(--bad);color:#fff}
+#tapHint.closer{color:#00975F;font-weight:600}#tapHint.further{color:var(--bad);font-weight:600}
 .tools #pass.arm{background:var(--bad);box-shadow:none;color:#fff}
 .tiles{--gap:5px;justify-content:center}
 .tiles .flap{--w:min(52px,calc((100vw - 64px)/var(--n)));border:0;padding:0;cursor:pointer;transition:transform .12s}
@@ -370,6 +374,7 @@ div.empty .soft{display:block;margin:14px auto 0;padding:12px 18px}
 
   <section id="game" hidden>
     <div class="players" id="scores"></div>
+    <div class="lvl" id="lvl" hidden></div>
     <div class="route" id="route">
       <div id="played"></div>
       <div class="stop next" id="nextStop"><div class="rail"><i></i></div><div class="body"><div class="who" id="nextLabel"></div></div></div>
@@ -674,11 +679,20 @@ function pickWords() {
   return {start: p[0], target: p[1], best: p[2]};
 }
 function newRound(words, players, turn, round) {
-  return {...words, chain: [{w: words.start, p: -1}], turn, turnAt: Date.now(), players: players.map(p => ({...p, hints: 0})), winner: null, round};
+  return {...words, chain: [{w: words.start, p: -1}], turn, turnAt: Date.now(), players: players.map(p => ({...p, hints: 0})), winner: null, round, toGo: words.best ?? undefined};
 }
 const MAX_HINTS = 3; // per player, per round
 const maxHints = () => g.maxHints ?? MAX_HINTS;
 const hintsLeft = i => maxHints() - (g.players[i].hints || 0);
+// Fewest moves from word w to the destination without reusing a played word; null = no way through.
+function toGo(w, chain, target) {
+  const {prev, dist} = bfs(w, target, 150000, new Set(chain.map(s => s.w).filter(x => x !== w)));
+  return prev.has(target) ? dist.get(target) : null;
+}
+// Move budget for the whole table. Online: best route + the level's spare moves + 2 per player, since rivals steal letters.
+const moveCap = st => st.solo ? st.solo.max : st.level && st.best ? st.best + levelSpec(st.level).slack + 2 * st.players.length : Infinity;
+let goMemo = {}, pendMemo = {};
+const toGoNow = () => g.toGo !== undefined ? g.toGo : goMemo.k === g.chain.length + last() ? goMemo.v : (goMemo = {k: g.chain.length + last(), v: toGo(last(), g.chain, g.target)}).v;
 
 // One game = one row in the `games` table; this gives it the same get/set/update/onSnapshot shape the game uses.
 function gameDoc(code) {
@@ -1088,13 +1102,20 @@ function render() {
   const movesLeft = g.solo ? g.solo.max - (g.chain.length - 1) : 0;
   const card = (badge, bg, label, big, small, cls = '') => `<div class="pl ${cls}"><span class="line ico" style="background:${bg}">${badge}</span><span class="nm">${label}</span><span class="sc"><b>${big}</b><i>${small}</i></span></div>`;
   if (g.solo) $('scores').innerHTML = card(ICON.flag, 'var(--signal)', 'Level', g.solo.level, `${n} letters`, 'now')
-    + card(ICON.moves, 'var(--ground)', 'Moves left', Math.max(0, movesLeft), `best ${g.best}`, movesLeft <= 1 && !doneR ? 'low' : '')
+    + card(ICON.moves, 'var(--ground)', 'Moves left', Math.max(0, movesLeft), toGoNow() == null ? 'no way through' : `${toGoNow()} to go`, movesLeft <= 1 && !doneR ? 'low' : '')
     + card(ICON.hints, 'var(--ground)', 'Hints', Math.max(0, hintsLeft(0)), `of ${maxHints()}`);
   else $('scores').innerHTML = P.map((p, i) => {
     const nm = p.id === myId && gameRef ? 'You' : p.name;
     const tag = p.out ? '<i>Left</i>' : doneR ? '' : `<i>+${live[i]}</i>`;
     return `<div class="pl ${i === g.turn && !doneR && !p.out ? 'now' : ''}${p.out ? ' out' : ''}" aria-label="${esc(nm)}: ${p.score} points${p.out ? ', left the game' : doneR ? '' : `, holding ${live[i]} letters`}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span><span class="nm">${esc(nm)}</span><span class="sc"><b>${p.score}</b>${tag}</span></div>`;
   }).join('');
+
+  // Online and one-phone: level, fewest moves still needed, and the table's moves left before the level is lost.
+  const cap = moveCap(g), used = g.chain.length - 1, tg = toGoNow();
+  $('lvl').hidden = !!g.solo || !g.level;
+  if (!$('lvl').hidden) $('lvl').innerHTML = `<span class="chip now">${ICON.flag}Level ${g.level}</span>`
+    + `<span class="chip">${ICON.moves}${tg == null ? 'no way through' : `${tg} to go`}</span>`
+    + (cap < Infinity ? `<span class="chip${cap - used - (tg || 0) <= 1 && !doneR ? ' low' : ''}">${ICON.spare}${Math.max(0, cap - used)} moves left</span>` : '');
 
   // Stops already on the route; animate the newest letter if it just arrived.
   const lastK = g.chain.length - 1;
@@ -1115,7 +1136,7 @@ function render() {
   $('nextLabel').textContent = lonely ? 'Waiting for a friend to join' : mine && gameRef ? 'Your move' : `${cur.name}'s move`;
   const held = holdersAt(g.chain, g.target);
   $('destFlaps').innerHTML = flaps(g.target, {ghost: [...g.target].map((c, i) => lw[i] !== c), own: held.map(p => p >= 0 ? color(p) : null)});
-  const dl = g.level && !g.solo ? `Level ${g.level} destination` : 'Destination';
+  const dl = 'Destination';
   $('destLabel').textContent = g.best ? `${dl}. Best route: ${g.best} moves` : dl;
   // The route scrolls inside its own panel; keep the newest stop in view.
   if (moved || first) { const r = $('route'); requestAnimationFrame(() => r.scrollTo({top: r.scrollHeight, behavior: first || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); }
@@ -1145,7 +1166,18 @@ function render() {
   $('drum').hidden = sel < 0;
   const victim = pd >= 0 && held[pd] >= 0 && word[pd] !== g.target[pd] ? held[pd] : -1;
   $('tapHint').textContent = victim >= 0 ? (victim === g.turn ? 'This gives up one of your letters.' : `This takes a letter from ${P[victim].name}.`)
-    : pd >= 0 && word[pd] === g.target[pd] ? 'Nice: this letter is yours if you play it.' : sel >= 0 ? '' : 'Tap a letter to change it';
+    : pd >= 0 && word[pd] === g.target[pd] ? 'Nice: this letter is yours if you play it.' : sel >= 0 || pending ? '' : 'Tap a letter to change it';
+  // Before you play: does this word bring the destination closer? Catches a derail before it happens.
+  $('tapHint').className = '';
+  if (pending && pending !== g.target && DICT.has(pending) && !g.chain.some(s => s.w === pending)) {
+    const k = g.chain.length + pending; if (pendMemo.k !== k) pendMemo = {k, v: toGo(pending, [...g.chain, {w: pending}], g.target)};
+    const d = pendMemo.v, now = toGoNow(), over = d != null && g.chain.length + d > moveCap(g);
+    const msg = d == null ? `Dead end: no way to ${g.target.toUpperCase()} from ${pending.toUpperCase()}. Playing it ends the level.`
+      : over ? `Too far: ${d} to go with too few moves left. Playing it ends the level.`
+      : now == null || d < now ? `Closer: ${d} to go.` : d === now ? `Same distance: ${d} to go.` : `Further away: ${d} to go.`;
+    $('tapHint').textContent = `${$('tapHint').textContent} ${msg}`.trim();
+    $('tapHint').className = d != null && !over && (now == null || d < now) ? 'closer' : d == null || over || d > now ? 'further' : '';
+  }
   $('play').disabled = !pending;
   $('play').textContent = pending ? `Play ${pending.toUpperCase()}` : 'Play';
 
@@ -1170,10 +1202,19 @@ function render() {
     $('again').hidden = !!meOut;
     $('again').textContent = g.level ? `Play level ${g.level + 1}` : 'Play next round'; $('toSetup').textContent = 'Leave game';
     $('winStars').hidden = !(g.solo && !g.lost && g.stars);
+    const lostWhy = g.why === 'dead' ? `No unused words lead from ${last().toUpperCase()} to ${g.target.toUpperCase()}.` : `${g.target.toUpperCase()} can't be reached in the moves left.`;
+    const shown = `One route that works: ${(g.route || []).map(w => w.toUpperCase()).join(', ')}.`;
+    if (g.lost && !g.solo) {
+      $('winTitle').textContent = g.level ? `Level ${g.level} lost` : 'Round lost';
+      $('winText').textContent = `${lostWhy} ${shown}`;
+      $('winBars').hidden = true;
+      $('again').textContent = g.level ? `Try level ${g.level} again` : 'Play next round';
+      [...$('winFlaps').children].forEach(f => { f.classList.remove('hot', 'own'); f.classList.add('ghost'); });
+    }
     if (g.solo) {
       const L = g.solo.level;
-      $('winTitle').textContent = g.lost ? 'Out of moves' : `Level ${L} cleared`;
-      $('winText').textContent = g.lost ? `One route that works: ${(g.route || []).map(w => w.toUpperCase()).join(', ')}.`
+      $('winTitle').textContent = g.lost ? (g.why === 'dead' ? 'Dead end' : 'Out of moves') : `Level ${L} cleared`;
+      $('winText').textContent = g.lost ? `${g.why ? lostWhy + ' ' : ''}${shown}`
         : moves <= g.best ? `Perfect. You matched the best route of ${g.best} moves.` : `You took ${moves} moves. The best route was ${g.best}.`;
       $('again').textContent = g.lost ? `Try level ${L} again` : `Play level ${L + 1}`;
       $('toSetup').textContent = 'Back to levels';
@@ -1209,13 +1250,17 @@ function play() {
       next.stars = k; all[g.solo.level] = Math.max(all[g.solo.level] || 0, k); localStorage.setItem('wl-stars', JSON.stringify(all));
     }
   }
-  else if (g.solo && next.chain.length - 1 >= g.solo.max) { next.winner = 0; next.lost = true; next.route = pathTo(bfs(g.start, g.target, 150000).prev, g.target); }
+  else if ((next.toGo = toGo(w, next.chain, g.target)) == null || next.chain.length - 1 + next.toGo > moveCap(g)) {
+    // Point of no return: the destination can't be reached in the moves left, so the level ends and is replayed.
+    next.winner = g.turn; next.lost = true; next.why = next.toGo == null ? 'dead' : 'far';
+    next.lastPts = g.players.map(() => 0); next.route = pathTo(bfs(g.start, g.target, 150000).prev, g.target);
+  }
   else { next.turn = nextTurn(g, g.turn); next.turnAt = Date.now(); }
   resetPick(); shownTiles = ''; save(next);
 }
 function nextRound() {
   if (g.solo) return startSolo(g.lost ? g.solo.level : g.solo.level + 1);
-  const minLen = g.minLen || g.target.length, L = (g.level || levelFor(minLen)) + 1, s = levelSpec(L);
+  const minLen = g.minLen || g.target.length, L = (g.level || levelFor(minLen)) + (g.lost ? 0 : 1), s = levelSpec(L);
   let p = null;
   for (let n = Math.max(s.len, minLen); n >= minLen && !p; n--) p = pairAt(n, s.d); // long words rarely link up; fall back a letter
   if (!p) p = randomPair(minLen);
@@ -1329,7 +1374,7 @@ let passArm = 0;
 $('pass').onclick = () => { if (g.solo) {
   // Restart throws away your moves, so it takes a second tap.
   if (!passArm) { $('pass').classList.add('arm'); $('pass').textContent = 'Tap to restart'; passArm = setTimeout(() => { passArm = 0; $('pass').classList.remove('arm'); render(); }, 2500); return; }
-  clearTimeout(passArm); passArm = 0; $('pass').classList.remove('arm'); resetPick(); shownTiles = ''; shownChain = 0; return save({...g, chain: [g.chain[0]]}); } if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: nextTurn(g, g.turn), turnAt: Date.now()}); } };
+  clearTimeout(passArm); passArm = 0; $('pass').classList.remove('arm'); resetPick(); shownTiles = ''; shownChain = 0; return save({...g, chain: [g.chain[0]], toGo: g.best}); } if (myTurn()) { resetPick(); shownTiles = ''; save({...g, turn: nextTurn(g, g.turn), turnAt: Date.now()}); } };
 $('hint').onclick = () => {
   if (!myTurn() || hintsLeft(g.turn) <= 0) return;
   const lw = last(), {prev} = bfs(lw, g.target, 150000, new Set(g.chain.map(s => s.w).filter(w => w !== lw)));
