@@ -594,6 +594,10 @@ const stars = k => [1, 2, 3].map(i => star(i <= k)).join('');
 const soloStars = () => { try { return JSON.parse(localStorage.getItem('wl-stars')) || {}; } catch { return {}; } };
 const starsFor = (moves, best) => moves <= best ? 3 : moves <= best + 2 ? 2 : 1;
 console.assert(starsFor(4, 4) === 3 && starsFor(6, 4) === 2 && starsFor(7, 4) === 1, 'starsFor self-check');
+// Online and one-phone games climb the same ladder, starting at the first level with the host's word length.
+const levelFor = len => len <= 3 ? 1 : len === 4 ? 4 : len === 5 ? 11 : len === 6 ? 21 : 33;
+const withLevel = (words, L, minLen) => ({...words, level: L, minLen, maxHints: levelSpec(L - levelFor(minLen) + 1).hints}); // 3 hints at the start, fewer the higher you climb
+console.assert(levelSpec(levelFor(5)).len === 5 && levelSpec(levelFor(7)).len === 7, 'levelFor self-check');
 const soloLevel = () => Math.max(1, +localStorage.getItem('wl-solo') || 1);
 function renderSolo() {
   const L = soloLevel(), from = Math.max(1, L - 2);
@@ -665,7 +669,7 @@ function pickWords() {
     const {prev, dist} = bfs(s, t, 150000);
     return {start: s, target: t, best: prev.has(t) ? dist.get(t) : null};
   }
-  const p = randomPair(wordLen);
+  const p = pairAt(wordLen, levelSpec(levelFor(wordLen)).d) || randomPair(wordLen);
   if (!p) return err.textContent = `No ${wordLen}-letter words connect right now. Long words rarely link up, so try fewer letters or pick your own.`, null;
   return {start: p[0], target: p[1], best: p[2]};
 }
@@ -876,7 +880,8 @@ async function sendInvite(e) {
 }
 
 async function createGame() {
-  const words = pickWords(); if (!words) return;
+  let words = pickWords(); if (!words) return;
+  const n = words.start.length; words = withLevel(words, levelFor(n), n);
   if (where === 'local') {
     gameRef = null; showGame();
     return save(newRound(words, localPlayers.map((p, i) => ({id: 'p' + i, name: p.name, score: 0})), 0, 1));
@@ -1042,7 +1047,7 @@ async function loadFeed() {
     const meP = P.find(p => p.id === myId), mine = meP && !meP.out, gone = meP && meP.out, full = gone || (!mine && A.length >= MAX_PLAYERS);
     const playing = (r.km != null && r.km <= NEAR_KM ? `<b>${kmLabel(r.km)[0].toUpperCase() + kmLabel(r.km).slice(1)}</b>, ` : '') + (A.length >= 2 ? `${A.length} playing` : (r.km != null && r.km <= NEAR_KM ? 'waiting' : 'Waiting for players'));
     return `<button class="room" data-code="${esc(r.code)}" ${full ? 'disabled' : ''}><span class="line" style="background:${color(0)}">${esc((host.name[0] || '?').toUpperCase())}</span>
-      <span><strong>${esc(host.name)}'s room</strong><small>${(st.target || '').length} letters, ${playing}${st.round > 1 ? `, round ${st.round}` : ''}</small></span>
+      <span><strong>${esc(host.name)}'s room</strong><small>${(st.target || '').length} letters, ${playing}${st.level ? `, level ${st.level}` : st.round > 1 ? `, round ${st.round}` : ''}</small></span>
       <em>${gone ? 'Left' : full ? 'Full' : mine ? 'Rejoin' : 'Join'}</em></button>`;
   }).join('') : `<div class="empty"><div class="flaps">${flaps('open', {ghost: true})}</div><strong>No open rooms yet</strong>Create one below and it shows up here for everyone online.<button class="soft" onclick="setWhere('solo')">Play solo while you wait</button></div>`;
 }
@@ -1110,7 +1115,8 @@ function render() {
   $('nextLabel').textContent = lonely ? 'Waiting for a friend to join' : mine && gameRef ? 'Your move' : `${cur.name}'s move`;
   const held = holdersAt(g.chain, g.target);
   $('destFlaps').innerHTML = flaps(g.target, {ghost: [...g.target].map((c, i) => lw[i] !== c), own: held.map(p => p >= 0 ? color(p) : null)});
-  $('destLabel').textContent = g.best ? `Destination. Best route: ${g.best} moves` : 'Destination';
+  const dl = g.level && !g.solo ? `Level ${g.level} destination` : 'Destination';
+  $('destLabel').textContent = g.best ? `${dl}. Best route: ${g.best} moves` : dl;
   // The route scrolls inside its own panel; keep the newest stop in view.
   if (moved || first) { const r = $('route'); requestAnimationFrame(() => r.scrollTo({top: r.scrollHeight, behavior: first || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); }
   if (moved) sfx.flutter(3);
@@ -1147,7 +1153,7 @@ function render() {
     const pts = g.lastPts || letterPoints(g), top = Math.max(...pts);
     const leaders = g.how === 'last' ? [g.winner] : pts.map((v, i) => v === top ? i : -1).filter(i => i >= 0);
     const w = P[leaders[0]], tie = leaders.length > 1;
-    $('winTitle').innerHTML = tie ? 'A tie this round' : `<span class="line" style="background:${color(leaders[0])}">${esc((w.name[0] || '?').toUpperCase())}</span>${esc(w.id === myId && gameRef ? 'You win the round' : w.name + ' wins the round')}`;
+    $('winTitle').innerHTML = tie ? (g.level ? `Level ${g.level} is a tie` : 'A tie this round') : `<span class="line" style="background:${color(leaders[0])}">${esc((w.name[0] || '?').toUpperCase())}</span>${esc(w.id === myId && gameRef ? `You win ${g.level ? 'level ' + g.level : 'the round'}` : `${w.name} wins ${g.level ? 'level ' + g.level : 'the round'}`)}`;
     $('game').style.setProperty('--n', n);
     $('win').style.setProperty('--n', n);
     const moves = g.chain.length - 1, wasHidden = $('win').hidden;
@@ -1157,12 +1163,12 @@ function render() {
     if (wasHidden) { setTimeout(() => sfx.flutter(n), 200); if (!g.lost) setTimeout(sfx.chime, 250 + n * 90); }
     $('winFlaps').innerHTML = flaps(g.target, {own: holdersAt(g.chain, g.target).map(p => p >= 0 ? color(p) : null)});
     [...$('winFlaps').children].forEach((f, i) => { if (!f.classList.contains('own')) f.classList.add('hot'); if (wasHidden) { f.classList.add('flip'); f.style.animationDelay = `${200 + i * 90}ms`; } });
-    $('winText').textContent = g.how === 'last' ? `Everyone else left, so ${P[g.winner].name} is the last one standing.` : `${P[g.winner].name} reached ${g.target.toUpperCase()} in ${moves} moves.`;
+    $('winText').textContent = g.how === 'last' ? `Everyone else left, so ${P[g.winner].name} is the last one standing.` : `${P[g.winner].name} reached ${g.target.toUpperCase()} in ${moves} move${moves === 1 ? '' : 's'}.`;
     // One bar per player: destination letters they held at the end, which is what they scored this round.
     $('winBars').innerHTML = P.map((p, i) => p.out ? '' : `<div class="bar" style="--c:${color(i)};--f:${pts[i] / n}"><span class="line" style="background:${color(i)}">${esc((p.name[0] || '?').toUpperCase())}</span><span class="bn">${esc(p.id === myId && gameRef ? 'You' : p.name)}</span><span class="bt"><i></i></span><b>+${pts[i]}</b></div>`).join('');
     $('winBars').hidden = !!g.solo;
     $('again').hidden = !!meOut;
-    $('again').textContent = 'Play next round'; $('toSetup').textContent = 'Leave game';
+    $('again').textContent = g.level ? `Play level ${g.level + 1}` : 'Play next round'; $('toSetup').textContent = 'Leave game';
     $('winStars').hidden = !(g.solo && !g.lost && g.stars);
     if (g.solo) {
       const L = g.solo.level;
@@ -1209,10 +1215,13 @@ function play() {
 }
 function nextRound() {
   if (g.solo) return startSolo(g.lost ? g.solo.level : g.solo.level + 1);
-  const n = g.target.length, p = randomPair(n);
+  const minLen = g.minLen || g.target.length, L = (g.level || levelFor(minLen)) + 1, s = levelSpec(L);
+  let p = null;
+  for (let n = Math.max(s.len, minLen); n >= minLen && !p; n--) p = pairAt(n, s.d); // long words rarely link up; fall back a letter
+  if (!p) p = randomPair(minLen);
   if (!p) return $('winText').textContent = 'No new words of that length connect. Leave and set up a new game.';
   const players = alive(g), first = (g.round || 1) % players.length; // players who left drop out for good
-  shownChain = 0; resetPick(); save(newRound({start: p[0], target: p[1], best: p[2], public: !!g.public, ...(g.loc ? {loc: g.loc} : {})}, players, first, (g.round || 1) + 1));
+  shownChain = 0; resetPick(); save(newRound(withLevel({start: p[0], target: p[1], best: p[2], public: !!g.public, ...(g.loc ? {loc: g.loc} : {})}, L, minLen), players, first, (g.round || 1) + 1));
 }
 
 // ---------- check a word: it's in the game dictionary; fetch a meaning so people can see it's real ----------
